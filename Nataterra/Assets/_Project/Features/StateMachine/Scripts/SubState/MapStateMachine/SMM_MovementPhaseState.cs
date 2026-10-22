@@ -67,8 +67,11 @@ public class SMM_MovementPhaseState : GameplayBaseState
 
     private void ShowUnitMovementRange()
     {
-        if (MapCtx.SelectedUnits.Count == 0) 
+        if (MapCtx.SelectedUnits.Count == 0)
+        {
+            MapCtx.RemoveMovementBorder();
             return;
+        }
 
         int origin = MapCtx.GetOrigin(MapCtx.SelectedUnits, MapCtx.SelectedCell.index, out bool IsOrigin);
 
