@@ -102,9 +102,6 @@ public class SMM_MovementPhaseState : GameplayBaseState
 
     private void MoveUnit()
     {
-        if (EventSystem.current.IsPointerOverGameObject())
-            return;
-
         if (MapCtx.MovementResult == null)
             return;
 

@@ -42,10 +42,6 @@ public class SMM_MapState : GameplayBaseState
 
     public void InputCellSelection()
     {
-        if (EventSystem.current.IsPointerOverGameObject())
-            return;
-
-
         Cell cell = TGS.CellGetAtMousePosition();
 
 
