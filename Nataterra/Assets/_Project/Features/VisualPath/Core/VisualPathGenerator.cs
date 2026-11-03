@@ -252,10 +252,7 @@ namespace VisualPath
                         false;
                 }
 
-                GuaranteeEndpoints(
-                    selectedPath,
-                    request.Start,
-                    request.End);
+                GuaranteeEndpoints(selectedPath, request.Start, request.End);
 
                 // =====================================================
                 // NAVMESH EDGE AVOIDANCE
@@ -267,46 +264,30 @@ namespace VisualPath
                 // optimization pass.
                 // =====================================================
 
-                if (!navMeshProcessor.TryApplyEdgeAvoidance(
-                        selectedPath,
-                        request.Corridor))
+                if (!navMeshProcessor.TryApplyEdgeAvoidance(selectedPath, request.Corridor))
                 {
-                    return VisualPathResult.Failed(
-                        "NavMesh edge avoidance produced a path that is no longer valid.");
+                    return VisualPathResult.Failed("NavMesh edge avoidance produced a path that is no longer valid.");
                 }
 
-                GuaranteeEndpoints(
-                    selectedPath,
-                    request.Start,
-                    request.End);
+                GuaranteeEndpoints(selectedPath, request.Start, request.End);
             }
 
             // =========================================================
             // CORRIDOR VALIDATION
             // =========================================================
 
-            if (!CorridorPathValidator.IsPathInsideCorridor(
-                    selectedPath,
-                    request.Corridor))
+            if (!CorridorPathValidator.IsPathInsideCorridor(selectedPath, request.Corridor))
             {
-                return VisualPathResult.Failed(
-                    "Generated path leaves the supplied corridor.");
+                return VisualPathResult.Failed("Generated path leaves the supplied corridor.");
             }
 
             // =========================================================
             // SMOOTH
             // =========================================================
 
-            List<Vector3> finalPath =
-                PathSmoother.SmoothTurns(
-                    selectedPath,
-                    settings.SmoothingRatio,
-                    settings.SmoothingSamples);
+            List<Vector3> finalPath = PathSmoother.SmoothTurns(selectedPath, settings.SmoothingRatio, settings.SmoothingSamples);
 
-            GuaranteeEndpoints(
-                finalPath,
-                request.Start,
-                request.End);
+            GuaranteeEndpoints(finalPath, request.Start, request.End);
 
             // =========================================================
             // MATCH SMOOTHED PATH TO NAVMESH HEIGHT
@@ -314,8 +295,7 @@ namespace VisualPath
 
             if (settings.UseNavMesh)
             {
-                if (!ProjectPathToNavMeshHeight(
-                        finalPath))
+                if (!ProjectPathToNavMeshHeight(finalPath))
                 {
                     finalPath = null;
                 }
@@ -331,22 +311,16 @@ namespace VisualPath
             // first edge-avoidance pass.
             // =========================================================
 
-            if (settings.UseNavMesh &&
-                finalPath != null)
+            if (settings.UseNavMesh && finalPath != null)
             {
-                if (!navMeshProcessor.TryApplyEdgeAvoidance(
-                        finalPath,
-                        request.Corridor))
+                if (!navMeshProcessor.TryApplyEdgeAvoidance(finalPath, request.Corridor))
                 {
                     finalPath = null;
                 }
 
                 if (finalPath != null)
                 {
-                    GuaranteeEndpoints(
-                        finalPath,
-                        request.Start,
-                        request.End);
+                    GuaranteeEndpoints(finalPath, request.Start, request.End);
                 }
             }
 
@@ -354,19 +328,11 @@ namespace VisualPath
             // VALIDATE FINAL PATH
             // =========================================================
 
-            bool finalPathValid =
-                finalPath != null &&
-                CorridorPathValidator.IsPathInsideCorridor(
-                    finalPath,
-                    request.Corridor);
+            bool finalPathValid = finalPath != null && CorridorPathValidator.IsPathInsideCorridor(finalPath, request.Corridor);
 
-            if (settings.UseNavMesh &&
-                settings.ValidateSmoothedPath)
+            if (settings.UseNavMesh && settings.ValidateSmoothedPath)
             {
-                finalPathValid =
-                    finalPathValid &&
-                    IsNavMeshPathValid(
-                        finalPath);
+                finalPathValid = finalPathValid && IsNavMeshPathValid(finalPath);
             }
 
             // =========================================================
@@ -384,25 +350,16 @@ namespace VisualPath
 
             if (!finalPathValid)
             {
-                finalPath =
-                    new List<Vector3>(
-                        selectedPath);
+                finalPath = new List<Vector3>(selectedPath);
 
-                GuaranteeEndpoints(
-                    finalPath,
-                    request.Start,
-                    request.End);
+                GuaranteeEndpoints(finalPath, request.Start, request.End);
             }
 
             // =========================================================
             // RESULT
             // =========================================================
 
-            return VisualPathResult.Create(
-                solution.GetPositions(),
-                selectedPath,
-                finalPath,
-                usesRoad);
+            return VisualPathResult.Create(solution.GetPositions(), selectedPath, finalPath, usesRoad);
         }
 
         // =============================================================

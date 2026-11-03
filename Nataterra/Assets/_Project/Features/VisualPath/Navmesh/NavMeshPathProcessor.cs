@@ -31,14 +31,12 @@ namespace VisualPath
             usedFallback = false;
             blockerRequests = null;
 
-            if (sourcePath == null ||
-                sourcePath.Count < 2)
+            if (sourcePath == null || sourcePath.Count < 2)
             {
                 return false;
             }
 
-            if (corridor == null ||
-                corridor.Count == 0)
+            if (corridor == null || corridor.Count == 0)
             {
                 return false;
             }
@@ -83,31 +81,24 @@ namespace VisualPath
                 return false;
             }
 
-            if (!ProjectPathToNavMeshHeight(
-                    workingPath))
+            if (!ProjectPathToNavMeshHeight(workingPath))
             {
                 return false;
             }
 
-            if (!CorridorPathValidator.IsPathInsideCorridor(
-                    workingPath,
-                    corridor))
+            if (!CorridorPathValidator.IsPathInsideCorridor(workingPath, corridor))
             {
                 return false;
             }
 
-            if (!IsPathWalkable(
-                    workingPath))
+            if (!IsPathWalkable(workingPath))
             {
                 return false;
             }
 
-            result =
-                workingPath;
+            result = workingPath;
 
-            usedFallback =
-                ContainsRepairedSegments(
-                    repairedSegments);
+            usedFallback = ContainsRepairedSegments(repairedSegments);
 
             return true;
         }
@@ -116,50 +107,48 @@ namespace VisualPath
         // NAVMESH EDGE AVOIDANCE
         // =============================================================
 
-        public bool TryApplyEdgeAvoidance(
-            List<Vector3> path,
-            IReadOnlyList<VisualHex> corridor)
+        public bool TryApplyEdgeAvoidance(List<Vector3> path, IReadOnlyList<VisualHex> corridor)
         {
-            if (path == null ||
-                path.Count < 2)
+            if (path == null || path.Count < 2)
             {
+                Debug.LogError("[Path System] (Navmesh Avoidance): Path is less than 2");
                 return false;
             }
 
-            if (corridor == null ||
-                corridor.Count == 0)
+            if (corridor == null || corridor.Count == 0)
             {
+                Debug.LogError("[Path System] (Navmesh Avoidance): Corridor is null");
                 return false;
             }
 
-            bool modified =
-                ApplyEdgeAvoidance(
-                    path,
-                    corridor);
+            List<Vector3> tempPath = new(path);
+            bool modified = ApplyEdgeAvoidance(tempPath, corridor);
 
             if (!modified)
             {
                 return true;
             }
 
-            if (!ProjectPathToNavMeshHeight(
-                    path))
+            if (!ProjectPathToNavMeshHeight(tempPath))
             {
-                return false;
+                Debug.LogError("[Path System] (Navmesh Avoidance): Could not project path onto NavMesh");
+                return true;
             }
 
-            if (!CorridorPathValidator.IsPathInsideCorridor(
-                    path,
-                    corridor))
+            if (!CorridorPathValidator.IsPathInsideCorridor(tempPath, corridor))
             {
-                return false;
+                Debug.LogError("[Path System] (Navmesh Avoidance): Path left the corridor");
+                return true;
             }
 
-            if (!IsPathWalkable(
-                    path))
+            if (!IsPathWalkable(tempPath))
             {
-                return false;
+                Debug.LogError("[Path System] (Navmesh Avoidance): Path is no longer walkable");
+                return true;
             }
+
+            path.Clear();
+            path.AddRange(tempPath);
 
             return true;
         }
@@ -180,96 +169,58 @@ namespace VisualPath
 
             int currentIndex = 0;
 
-            while (currentIndex <
-                   sourcePath.Count)
+            while (currentIndex < sourcePath.Count)
             {
-                Vector3 point =
-                    sourcePath[currentIndex];
+                Vector3 point = sourcePath[currentIndex];
 
-                if (TrySampleNavMesh(
-                        point,
-                        out NavMeshHit hit))
+                if (TrySampleNavMesh(point, out NavMeshHit hit))
                 {
-                    Vector3 validPoint =
-                        hit.position;
+                    Vector3 validPoint = hit.position;
 
-                    AddPoint(
-                        workingPath,
-                        repairedSegments,
-                        validPoint,
-                        false);
+                    AddPoint(workingPath, repairedSegments, validPoint, false);
 
                     currentIndex++;
 
                     continue;
                 }
 
-                if (!TryFindPointRepairBounds(
-                        sourcePath,
-                        currentIndex,
-                        corridor,
-                        out int beforeIndex,
-                        out int afterIndex,
-                        out Vector3 beforePoint,
-                        out Vector3 afterPoint))
+                if (!TryFindPointRepairBounds(sourcePath, currentIndex, corridor,
+                        out int beforeIndex, out int afterIndex, out Vector3 beforePoint, out Vector3 afterPoint))
                 {
                     return false;
                 }
 
-                if (!TryBuildFallback(
-                        beforePoint,
-                        afterPoint,
-                        corridor,
-                        allHexes,
-                        out List<Vector3> fallbackPath,
-                        out List<NavMeshBlockerRequest> localBlockers))
+                if (!TryBuildFallback(beforePoint, afterPoint, corridor, allHexes,
+                        out List<Vector3> fallbackPath, out List<NavMeshBlockerRequest> localBlockers))
                 {
-                    blockerRequests =
-                        localBlockers;
+                    blockerRequests = localBlockers;
 
                     return false;
                 }
 
-                if (fallbackPath == null ||
-                    fallbackPath.Count < 2)
+                if (fallbackPath == null || fallbackPath.Count < 2)
                 {
                     return false;
                 }
 
-                for (int i = 0;
-                     i < fallbackPath.Count;
-                     i++)
+                for (int i = 0; i < fallbackPath.Count; i++)
                 {
-                    Vector3 fallbackPoint =
-                        fallbackPath[i];
+                    Vector3 fallbackPoint = fallbackPath[i];
 
                     if (i == 0)
                     {
-                        if (workingPath.Count == 0 ||
-                            PathMath.DistanceXZ(
-                                workingPath[
-                                    workingPath.Count - 1],
-                                fallbackPoint) > 0.01f)
+                        if (workingPath.Count == 0 || PathMath.DistanceXZ(workingPath[workingPath.Count - 1], fallbackPoint) > 0.01f)
                         {
-                            AddPoint(
-                                workingPath,
-                                repairedSegments,
-                                fallbackPoint,
-                                true);
+                            AddPoint(workingPath, repairedSegments, fallbackPoint, true);
                         }
 
                         continue;
                     }
 
-                    AddPoint(
-                        workingPath,
-                        repairedSegments,
-                        fallbackPoint,
-                        true);
+                    AddPoint(workingPath, repairedSegments, fallbackPoint, true);
                 }
 
-                currentIndex =
-                    afterIndex + 1;
+                currentIndex = afterIndex + 1;
             }
 
             return true;
@@ -772,18 +723,6 @@ namespace VisualPath
             List<Vector3> path,
             IReadOnlyList<VisualHex> corridor)
         {
-            if (path == null ||
-                path.Count < 3)
-            {
-                return false;
-            }
-
-            if (corridor == null ||
-                corridor.Count == 0)
-            {
-                return false;
-            }
-
             if (settings.NavMeshEdgeAvoidanceStrength <= 0f ||
                 settings.NavMeshEdgeAvoidanceDistance <= 0f ||
                 settings.NavMeshEdgeAvoidanceIterations <= 0)
@@ -798,23 +737,18 @@ namespace VisualPath
             float avoidanceDistance =
                 settings.NavMeshEdgeAvoidanceDistance;
 
-            bool modified =
-                false;
+            bool modified = false;
 
             for (int iteration = 0;
                  iteration <
                  settings.NavMeshEdgeAvoidanceIterations;
                  iteration++)
             {
-                bool changedThisIteration =
-                    false;
+                bool changedThisIteration = false;
 
-                for (int i = 1;
-                     i < path.Count - 1;
-                     i++)
+                for (int i = 1; i < path.Count - 1; i++)
                 {
-                    Vector3 point =
-                        path[i];
+                    Vector3 point = path[i];
 
                     if (!NavMesh.SamplePosition(
                             point,
@@ -825,8 +759,7 @@ namespace VisualPath
                         continue;
                     }
 
-                    point =
-                        pointHit.position;
+                    point = pointHit.position;
 
                     if (!NavMesh.FindClosestEdge(
                             point,
