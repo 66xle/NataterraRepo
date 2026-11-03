@@ -640,6 +640,41 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 254744374}
   m_CullTransparentMesh: 1
+--- !u!1 &306445999
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 306446000}
+  m_Layer: 5
+  m_Name: CombatIcon
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &306446000
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 306445999}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1440665633}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &509494895
 GameObject:
   m_ObjectHideFlags: 0
@@ -693,16 +728,30 @@ MonoBehaviour:
   SelectionPopup: {fileID: 1604575272}
   PopupSelectionIcon: {fileID: 2031723486837474068, guid: f30537bd6fe9eb744a30a8368790de36, type: 3}
   PopupContent: {fileID: 1145472983}
+  CombatIcon: {fileID: 6909059400024341524, guid: a60c72e4601c15e4e89c1472f6af4555, type: 3}
+  CombatIconParent: {fileID: 306446000}
   __alchemySerializationData_UIManager:
     DictUnitTextures:
       isCreated: 1
       data: "[\n    {\n        \"Key\": 100,\n        \"Value\": 0\n    },\n    {\n       
         \"Key\": 110,\n        \"Value\": 1\n    },\n    {\n        \"Key\": 120,\n       
-        \"Value\": 2\n    }\n]"
+        \"Value\": 2\n    },\n    {\n        \"Key\": 130,\n        \"Value\": null\n   
+        },\n    {\n        \"Key\": 140,\n        \"Value\": null\n    },\n    {\n       
+        \"Key\": 150,\n        \"Value\": null\n    },\n    {\n        \"Key\": 160,\n       
+        \"Value\": null\n    },\n    {\n        \"Key\": 200,\n        \"Value\":
+        3\n    },\n    {\n        \"Key\": 210,\n        \"Value\": 4\n    },\n   
+        {\n        \"Key\": 220,\n        \"Value\": 5\n    },\n    {\n        \"Key\":
+        230,\n        \"Value\": null\n    },\n    {\n        \"Key\": 240,\n       
+        \"Value\": null\n    },\n    {\n        \"Key\": 250,\n        \"Value\":
+        null\n    },\n    {\n        \"Key\": 260,\n        \"Value\": null\n   
+        }\n]"
     unityObjectReferences:
     - {fileID: 21300000, guid: abaac0d51668bdf4b8ce78dc25567cfa, type: 3}
     - {fileID: 21300000, guid: 0d0ccdfcb90c6384bbb556fa2620fbb0, type: 3}
     - {fileID: 21300000, guid: e6e12bfc5d8f81742a413de49a650397, type: 3}
+    - {fileID: 21300000, guid: 3ef0934c55c866a4abe6aa840de36cb4, type: 3}
+    - {fileID: 21300000, guid: a04ec6cf4e8542a4ea69561d1c7a84fa, type: 3}
+    - {fileID: 21300000, guid: c9019a14ed148dc4aa623e978165c41f, type: 3}
 --- !u!1 &523002328
 GameObject:
   m_ObjectHideFlags: 0
@@ -2282,6 +2331,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1217169458}
+  - {fileID: 306446000}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}

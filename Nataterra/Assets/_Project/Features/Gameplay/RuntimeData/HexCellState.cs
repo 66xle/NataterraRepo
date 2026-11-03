@@ -11,6 +11,8 @@ public class HexCellState : IPackedAuto
 
     public Dictionary<PlayerID, Dictionary<UnitType, Group>> DictOfGroups;
 
+    public bool IsInCombat;
+
     public HexCellState(HexCellData cell)
     {
         Biome = cell.biome;
@@ -18,6 +20,8 @@ public class HexCellState : IPackedAuto
         Faction = cell.faction;
 
         DictOfGroups = new();
+
+        IsInCombat = false;
     }
 
     public HexCellState(HexCellState state)
@@ -27,5 +31,7 @@ public class HexCellState : IPackedAuto
         Faction = state.Faction;
 
         DictOfGroups = state.DictOfGroups;
+
+        IsInCombat = state.IsInCombat;
     }
 }

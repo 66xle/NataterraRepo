@@ -8,5 +8,7 @@ public class Bootstrapper : Singleton<Bootstrapper>
     {
         Debug.Log("Bootstrapper...");
         await SceneManager.LoadSceneAsync("Bootstrapper", LoadSceneMode.Single);
+
+        
     }
 }

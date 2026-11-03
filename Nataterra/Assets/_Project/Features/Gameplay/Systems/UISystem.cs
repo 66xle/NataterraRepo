@@ -123,7 +123,15 @@ public class UISystem : NetworkBehaviour
         _uiManager.EnableEndPhaseButton(value);
     }
 
+    [ObserversRpc]
+    public void ShowCombatIconToAll(int origin, int destination, bool originIcon, bool destinationIcon)
+    {
+        Vector3 position = _gs.TGS.CellGetPosition(origin);
+        _uiManager.EnableCombatIcon(origin, position, originIcon);
 
+        position = _gs.TGS.CellGetPosition(destination);
+        _uiManager.EnableCombatIcon(destination, position, destinationIcon);
+    }
 
     public void ShowSelectionIcons(Dictionary<UnitType, Group> dictTypes, int cellIndex)
     {

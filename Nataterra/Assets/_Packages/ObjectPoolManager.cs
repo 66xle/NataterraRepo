@@ -11,7 +11,8 @@ namespace HunterGoodin.DynamicObjectPooler
 			Projectiles,
 			VFX,
 			AudioSource,
-			SelectionIcon
+			SelectionIcon,
+			CombatIcon,
 		}
 
 		// Singleton stuff 
@@ -26,6 +27,7 @@ namespace HunterGoodin.DynamicObjectPooler
 		private static GameObject vfxEmpty;
 		private static GameObject audiosourceEmpty;
 		private static GameObject selectioniconEmpty;
+		private static GameObject combatIconEmpty;
 		private static Dictionary<GameObject, ObjectPool<GameObject>> objectPools;
 		private static Dictionary<GameObject, GameObject> cloneToPrefabMap;
 		private static Dictionary<GameObject, PoolType> prefabToPoolType;
@@ -70,6 +72,9 @@ namespace HunterGoodin.DynamicObjectPooler
 
             selectioniconEmpty = new GameObject("SelectionIcons");
             selectioniconEmpty.transform.parent = emptyHolder.transform;
+
+            combatIconEmpty = new GameObject("CombatIcons");
+            combatIconEmpty.transform.parent = emptyHolder.transform;
         }
 
 		private void CreatePool(GameObject prefab, Vector3 pos, Quaternion rot, PoolType pPoolType)
@@ -160,6 +165,8 @@ namespace HunterGoodin.DynamicObjectPooler
 					return audiosourceEmpty;
                 case PoolType.SelectionIcon:
                     return selectioniconEmpty;
+                case PoolType.CombatIcon:
+                    return combatIconEmpty;
                 default:
 					Debug.LogError($"ERROR: Invalid PoolType passed ({pPoolType})");
 					return null;
@@ -351,6 +358,7 @@ namespace HunterGoodin.DynamicObjectPooler
 				PoolType.VFX => prefab,
 				PoolType.AudioSource => prefab,
 				PoolType.SelectionIcon => prefab,
+				PoolType.CombatIcon => prefab,
 				_ => null
 			};
 
@@ -375,6 +383,7 @@ namespace HunterGoodin.DynamicObjectPooler
 				PoolType.VFX => prefab,
 				PoolType.AudioSource => prefab,
                 PoolType.SelectionIcon => prefab,
+                PoolType.CombatIcon => prefab,
                 _ => null
 			};
 
@@ -399,6 +408,7 @@ namespace HunterGoodin.DynamicObjectPooler
 				PoolType.VFX => prefab,
 				PoolType.AudioSource => prefab,
                 PoolType.SelectionIcon => prefab,
+                PoolType.CombatIcon => prefab,
                 _ => null
 			};
 

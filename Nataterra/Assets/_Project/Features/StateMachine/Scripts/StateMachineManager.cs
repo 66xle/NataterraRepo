@@ -55,6 +55,9 @@ public class StateMachineManager : NetworkBehaviour
         RegisterType.RegisterEnum<UnitType>();
         RegisterType.RegisterEnum<Base>();
 
+        Debug.Log($"Base hash: {Hasher.GetStableHashU32(typeof(UnitType))}");
+        Debug.Log($"Base hash: {Hasher.GetStableHashU32(typeof(Base))}");
+
         await MapCtx.SetupClient(CreateDictDatabase());
 
         SetupStateMachine();
@@ -64,6 +67,8 @@ public class StateMachineManager : NetworkBehaviour
     void ServerSetup()
     {
         Debug.Log("Server Setup");
+
+        
 
         List<HexCellState> tempState = new();
 

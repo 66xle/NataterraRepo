@@ -1,3 +1,4 @@
+using PurrNet.Packing;
 using System.Collections.Generic;
 using TGS;
 using UnityEngine;
@@ -70,12 +71,17 @@ public class AH_UnitHandler : IActionHandler<AC_UnitInitialSpawnCommand>, IActio
 
         // Save unit's new position
         _map.MoveUnit(command.PlayerID, selectedUnits, command.SelectedIndex, command.Destination, listOfResults);
+        bool combatStateChanged = _map.EvaluateCombatCell(command.PlayerID, command.SelectedIndex, command.Destination, out bool enableOriginCombatUI, out bool enableDestinationCombatUI);
 
         List<Cell> cellPath = _map.GetCellPath(path);
         List<VisualHex> listHexes = _gs.PathSystem.ConvertHexes(cellPath);
         
         Vector3 start = _gs.TGS.CellGetPosition(path[0]);
         Vector3 end = _gs.TGS.CellGetPosition(path[path.Count - 1]);
+
+
+        if (combatStateChanged)
+            _gs.UISystem.ShowCombatIconToAll(command.SelectedIndex, command.Destination, enableOriginCombatUI, enableDestinationCombatUI);
 
         _gs.UnitSystem.MoveUnit(command.ListOfUnitGUID, listHexes, start, end);
         _gs.SetStateChanges(_map.GetStateChanges());

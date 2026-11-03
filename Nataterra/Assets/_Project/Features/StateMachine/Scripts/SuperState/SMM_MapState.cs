@@ -90,8 +90,6 @@ public class SMM_MapState : GameplayBaseState
             Dictionary<UnitType, Group> dictTypes = MapCtx.GetDictOfUnitTypes(cellIndex);
 
             MapCtx.GS.UISystem.ShowSelectionIcons(dictTypes, cellIndex);
-            
-            //MapCtx.OnSelectUnit?.Invoke(units);
         }
     }
 }

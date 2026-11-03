@@ -25,8 +25,14 @@ public partial class UIManager : MonoBehaviour
     [SerializeField] GameObject PopupSelectionIcon;
     [SerializeField] Transform PopupContent;
 
+    [Header("Combat")]
+    [SerializeField] GameObject CombatIcon;
+    [SerializeField] Transform CombatIconParent;
+
     [AlchemySerializeField, NonSerialized]
     public Dictionary<UnitType, Sprite> DictUnitTextures = new();
+
+    Dictionary<int, GameObject> _dictCombatIcon = new();
 
     List<UnitUI> _listOfUnitUI = new();
 
@@ -126,8 +132,6 @@ public partial class UIManager : MonoBehaviour
                 }
             }
 
-            Vector3 dir = spawnPosition - Camera.main.transform.position;
-
             GameObject icon = ObjectPoolManager.Instance.SpawnObject(UnitSelectionIcon, UnitSelectionParent, Quaternion.identity, ObjectPoolManager.PoolType.SelectionIcon);
 
             UnitSelectionIcon selectionIcon = icon.GetComponent<UnitSelectionIcon>();
@@ -174,6 +178,30 @@ public partial class UIManager : MonoBehaviour
 
             UnitSelectionPopup unitSelectionPopup = popup.GetComponent<UnitSelectionPopup>();
             unitSelectionPopup.SetData(icon, movement, DictUnitTextures[icon.GetUnitType()]);
+        }
+    }
+
+
+    public void EnableCombatIcon(int cellIndex, Vector3 position, bool enable)
+    {
+        if (enable)
+        {
+            if (_dictCombatIcon.ContainsKey(cellIndex))
+                return;
+
+            GameObject icon = ObjectPoolManager.Instance.SpawnObject(CombatIcon, CombatIconParent, Quaternion.identity, ObjectPoolManager.PoolType.CombatIcon);
+            icon.transform.position = position;
+
+            _dictCombatIcon.Add(cellIndex, icon);
+        }
+        else
+        {
+            if (!_dictCombatIcon.TryGetValue(cellIndex, out GameObject icon))
+                return;
+
+            ObjectPoolManager.Instance.ReturnObjectToPool(icon, ObjectPoolManager.PoolType.CombatIcon);
+
+            _dictCombatIcon.Remove(cellIndex);
         }
     }
 }

@@ -364,6 +364,40 @@ public class ServerMapWrapper
         return _state;
     }
 
+    public bool EvaluateCombatCell(PlayerID playerID, int origin, int destination, out bool enableOriginCombatIcon, out bool enableDestinationCombatIcon)
+    {
+        bool combatStateChanged = false;
+
+        enableOriginCombatIcon = _state[origin].IsInCombat;
+        enableDestinationCombatIcon = _state[destination].IsInCombat;
+
+        bool debugOriginState = enableOriginCombatIcon;
+        bool debugDesState = enableDestinationCombatIcon;
+
+        if (enableOriginCombatIcon && !_state[origin].DictOfGroups.ContainsKey(playerID))
+        {
+            _state[origin].IsInCombat = false;  
+            enableOriginCombatIcon = false;
+            AddStateChange(origin);
+
+            combatStateChanged = true;
+        }
+
+        if (!enableDestinationCombatIcon && _state[destination].DictOfGroups.Keys.Count > 1)
+        {
+            _state[destination].IsInCombat = true;
+            enableDestinationCombatIcon = true;
+            AddStateChange(destination);
+
+            combatStateChanged = true;
+        }
+
+        Debug.Log($"Origin {origin}: {debugOriginState} -> {enableOriginCombatIcon}");
+        Debug.Log($"Destination {destination}: {debugDesState} -> {enableDestinationCombatIcon}");
+
+        return combatStateChanged;
+    }
+
     #endregion
 
    

@@ -40,6 +40,8 @@ namespace Systems.SceneManagment
             _dictOfSceneInit = new Dictionary<string, bool>();
 
             InstanceHandler.RegisterInstance(this);
+
+            networkManager.onPlayerLoadedScene += OnPlayerLoadedScene;
         }
 
 
@@ -47,14 +49,24 @@ namespace Systems.SceneManagment
         {
             base.OnSpawned();
 
-            if (isHost) return;
-
+            
             Init(asServer);
+        }
+
+        private void OnPlayerLoadedScene(PlayerID player, SceneID scene, bool asServer)
+        {
+            if (!asServer)
+                return;
+
+            Debug.Log($"Player {player} finished loading scene {scene}");
         }
 
         private async void Init(bool asServer)
         {
+            Debug.Log("Start Load Scene Group");
             await LoadSceneGroup(sceneGroups[0].GroupName, asServer);
+
+            if (isHost) return;
 
             Debug.Log("Run Setup");
             SceneInitialize.Instance.Invoke();
@@ -68,8 +80,12 @@ namespace Systems.SceneManagment
         public void SetSceneInitialized(string scene)
         {
             if (!_dictOfSceneInit.ContainsKey(scene))
+            {
+                Debug.Log($"Fail to nofity {scene}");
                 return;
+            }
 
+            Debug.Log($"Nofity {scene}");
             _dictOfSceneInit[scene] = true;
         }
 
@@ -123,11 +139,11 @@ namespace Systems.SceneManagment
                 }
                 else
                 {
-                    List<string> scenes = await ServerUnloadScene();
-                    await WaitUntilPlayerHasUnloadedScenes(scenes);
-                    Debug.Log("Finshed Unloading Scenes"); 
+                    //List<string> scenes = await ServerUnloadScene();
+                    //await WaitUntilPlayerHasUnloadedScenes(scenes);
+                    //Debug.Log("Finshed Unloading Scenes");
 
-                    await ServerLoadScene(); 
+                    List<string> scenes = await ServerLoadScene(); 
                     await WaitUntilPlayerHasScenesInitialized(scenes);
                     Debug.Log("Finshed Loading Scenes");
                 }

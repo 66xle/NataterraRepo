@@ -1,5 +1,6 @@
 using Eflatun.SceneReference;
 using PurrNet;
+using PurrNet.Modules;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -58,13 +59,18 @@ namespace Systems.SceneManagment
                         continue;
                     }
 
+                    Debug.Log($"Add player {id} to {sceneData.Name}");
                     network.scenePlayersModule.AddPlayerToScene(id, sceneId);
 
                     scenes.Add(sceneData.Name);
                 }
                 else
                 {
-                    var operation = network.sceneModule.LoadSceneAsync(sceneData.Reference.Name, LoadSceneMode.Additive);
+                    PurrSceneSettings settings = new();
+                    settings.isPublic = true;
+                    settings.mode = LoadSceneMode.Additive;
+
+                    var operation = network.sceneModule.LoadSceneAsync(sceneData.Reference.Name, settings);
                     operationGroup.Operations.Add(operation);
                 }
 

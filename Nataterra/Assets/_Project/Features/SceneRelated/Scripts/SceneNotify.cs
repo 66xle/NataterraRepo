@@ -11,7 +11,6 @@ public class SceneNotify : NetworkBehaviour
         if (InstanceHandler.TryGetInstance<SceneLoader>(out SceneLoader loader))
         {
             loader.SetSceneInitialized(gameObject.scene.name);
-            Debug.Log($"Nofity {gameObject.scene.name}");
         }
         else
             Debug.LogError($"SceneNotify: Failed to get SceneLoader instance for Scene {gameObject.scene.name}");
