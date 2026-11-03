@@ -12,6 +12,7 @@ public class HexCellState : IPackedAuto
     public Dictionary<PlayerID, Dictionary<UnitType, Group>> DictOfGroups;
 
     public bool IsInCombat;
+    public PlayerID? Attacker;
 
     public HexCellState(HexCellData cell)
     {
@@ -22,6 +23,7 @@ public class HexCellState : IPackedAuto
         DictOfGroups = new();
 
         IsInCombat = false;
+        Attacker = null;
     }
 
     public HexCellState(HexCellState state)
@@ -33,5 +35,6 @@ public class HexCellState : IPackedAuto
         DictOfGroups = state.DictOfGroups;
 
         IsInCombat = state.IsInCombat;
+        Attacker = state.Attacker;
     }
 }

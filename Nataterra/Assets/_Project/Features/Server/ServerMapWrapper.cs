@@ -374,18 +374,22 @@ public class ServerMapWrapper
         bool debugOriginState = enableOriginCombatIcon;
         bool debugDesState = enableDestinationCombatIcon;
 
+        // Check if there is any player unit after leaving origin cell
         if (enableOriginCombatIcon && !_state[origin].DictOfGroups.ContainsKey(playerID))
         {
             _state[origin].IsInCombat = false;  
+            _state[origin].Attacker = null;  
             enableOriginCombatIcon = false;
             AddStateChange(origin);
 
             combatStateChanged = true;
         }
 
+        // Check if destination state has more than 2 different player's unit 
         if (!enableDestinationCombatIcon && _state[destination].DictOfGroups.Keys.Count > 1)
         {
             _state[destination].IsInCombat = true;
+            _state[destination].Attacker = playerID;
             enableDestinationCombatIcon = true;
             AddStateChange(destination);
 
