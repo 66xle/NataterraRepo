@@ -131,6 +131,7 @@ public class SMM_MovementPhaseState : GameplayBaseState
 
         MapCtx.MovementResult = null;
         MapCtx.RemoveMovementBorder();
+        MapCtx.GS.UISystem.ClearSelectionIcons();
 
         TGS.CellDestroyBorder(MapCtx.SelectedCell.index);
         MapCtx.SelectedCell = null;
