@@ -71,4 +71,14 @@ public class UnitSystem : NetworkBehaviour
         FlockDebug.Instance.SetPath(new(path));
         FlockDebug.Instance.SetAgents(agents);
     }
+
+    [ObserversRpc]
+    public void DestroyUnitObjects(List<string> guids)
+    {
+        foreach (string guid in guids)
+        {
+            GameObject unit = _gs.MSM.GetUnitObject(guid);
+            Destroy(unit);
+        }
+    }
 }

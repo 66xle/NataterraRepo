@@ -5,6 +5,7 @@ using System.Windows.Input;
 using TGS;
 using Unity.VisualScripting;
 using UnityEngine;
+using static System.Collections.Specialized.BitVector32;
 
 public class ServerMap
 {
@@ -28,6 +29,22 @@ public class ServerMap
     {
         _commandProcessor.Process(command);
     }
+
+    public void BattleComplete(PlayerID playerID, int cellIndex)
+    {
+        _map.RemovePlayerUnits(playerID, cellIndex);
+        _map.EvaluateCombatCell(playerID, cellIndex);
+
+        _gs.UISystem.ShowCombatIconToAll(cellIndex, false);
+
+        _gs.SetStateChanges(_map.GetStateChanges());
+    }
+
+    public PlayerID? GetPlayerID(Base faction)
+    {
+        return _map.GetPlayerID(faction);
+    }
+
 
     public void LoadClientMap(PlayerID id)
     {
@@ -80,5 +97,8 @@ public class ServerMap
     public void AddFaction(PlayerID playerID, Base facton)
     {
         _map.AddFaction(playerID, facton);
+
+        // update to all clients
+        _gs.SetFaction(_map.GetFactionDict());
     }
 }

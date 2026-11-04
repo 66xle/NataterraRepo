@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using System.Threading;
 using TGS;
 using UnityEngine;
+using static PurrNet.Modules.HierarchyV2;
+using static UnityEngine.UI.Image;
 
 public struct StateChange
 {
@@ -85,6 +87,12 @@ public class ServerMapWrapper
     {
         return _dictFaction[playerID];
     }
+    
+    public Dictionary<PlayerID, Base> GetFactionDict()
+    {
+        return _dictFaction;
+    }
+
     public FactionState GetFactionState(PlayerID playerID)
     {
         return _factionState[GetFaction(playerID)];
@@ -92,6 +100,29 @@ public class ServerMapWrapper
     #endregion
 
     #region Units
+
+    // TEMP METHOD FOR LOSING FACTION IN COMBAT
+    public void RemovePlayerUnits(PlayerID playerID, int cellIndex)
+    {
+        _state[cellIndex].DictOfGroups.Remove(playerID);
+        AddStateChange(cellIndex);
+    }
+
+    public PlayerID? GetPlayerID(Base faction)
+    {
+        foreach (PlayerID playerID in _dictFaction.Keys)
+        {
+            Base currentFaction = GetFaction(playerID);
+            if (currentFaction != faction)
+                continue;
+
+            return playerID;
+        }
+
+        Debug.LogError($"[ServerMapWrapper] GetPlayerID: Player ID not found based on faction {faction}");
+        return null;
+    }
+
     public List<Unit> GetUnits(PlayerID id, int cellIndex, List<string> guids, List<UnitType> types)
     {
         List<Unit> units = new();
@@ -366,45 +397,45 @@ public class ServerMapWrapper
 
     public bool EvaluateCombatCell(PlayerID playerID, int origin, int destination, out bool enableOriginCombatIcon, out bool enableDestinationCombatIcon)
     {
-        bool combatStateChanged = false;
+        bool debugOriginState = _state[origin].IsInCombat;
+        bool debugDesState = _state[destination].IsInCombat;
 
-        enableOriginCombatIcon = _state[origin].IsInCombat;
-        enableDestinationCombatIcon = _state[destination].IsInCombat;
-
-        bool debugOriginState = enableOriginCombatIcon;
-        bool debugDesState = enableDestinationCombatIcon;
-
-        // Check if there is any player unit after leaving origin cell
-        if (enableOriginCombatIcon && !_state[origin].DictOfGroups.ContainsKey(playerID))
-        {
-            _state[origin].IsInCombat = false;  
-            _state[origin].Attacker = null;  
-            enableOriginCombatIcon = false;
-            AddStateChange(origin);
-
-            combatStateChanged = true;
-        }
-
-        // Check if destination state has more than 2 different player's unit 
-        if (!enableDestinationCombatIcon && _state[destination].DictOfGroups.Keys.Count > 1)
-        {
-            _state[destination].IsInCombat = true;
-            _state[destination].Attacker = playerID;
-            enableDestinationCombatIcon = true;
-            AddStateChange(destination);
-
-            combatStateChanged = true;
-        }
+        enableOriginCombatIcon = EvaluateCombatCell(playerID, origin);
+        enableDestinationCombatIcon = EvaluateCombatCell(playerID, destination);
 
         Debug.Log($"Origin {origin}: {debugOriginState} -> {enableOriginCombatIcon}");
         Debug.Log($"Destination {destination}: {debugDesState} -> {enableDestinationCombatIcon}");
 
-        return combatStateChanged;
+        return debugOriginState != enableOriginCombatIcon || debugDesState != enableDestinationCombatIcon;
+    }
+
+    public bool EvaluateCombatCell(PlayerID playerID, int cellIndex)
+    {
+        bool isInCombat = _state[cellIndex].IsInCombat;
+
+        if (!isInCombat && _state[cellIndex].DictOfGroups.Keys.Count > 1)
+        {
+            _state[cellIndex].IsInCombat = true;
+            _state[cellIndex].Attacker = playerID;
+            AddStateChange(cellIndex);
+
+            isInCombat = true;
+        }
+        else if (isInCombat && _state[cellIndex].DictOfGroups.Keys.Count == 1)
+        {
+            _state[cellIndex].IsInCombat = false;
+            _state[cellIndex].Attacker = null;
+            AddStateChange(cellIndex);
+
+            isInCombat = false;
+        }
+
+        return isInCombat;
     }
 
     #endregion
 
-   
+
     #region Faction
     public int GetBaseCellIndex(Base faction)
     {

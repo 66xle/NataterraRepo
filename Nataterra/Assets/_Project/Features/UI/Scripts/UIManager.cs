@@ -28,6 +28,11 @@ public partial class UIManager : MonoBehaviour
     [Header("Combat")]
     [SerializeField] GameObject CombatIcon;
     [SerializeField] Transform CombatIconParent;
+    [SerializeField] GameObject CombatInfo;
+    [SerializeField] Button Faction1Button;
+    [SerializeField] TMP_Text Faction1Text;
+    [SerializeField] Button Faction2Button;
+    [SerializeField] TMP_Text Faction2Text;
 
     [AlchemySerializeField, NonSerialized]
     public Dictionary<UnitType, Sprite> DictUnitTextures = new();
@@ -203,5 +208,26 @@ public partial class UIManager : MonoBehaviour
 
             _dictCombatIcon.Remove(cellIndex);
         }
+    }
+
+    public void ShowCombatInfo(Base faction1, Base faction2, int cellIndex)
+    {
+        CombatInfo.SetActive(true);
+
+        Faction1Button.onClick.AddListener(() => BattleComplete(faction1, faction2, cellIndex));
+        Faction1Text.text = faction1.ToString();
+
+        Faction2Button.onClick.AddListener(() => BattleComplete(faction2, faction1, cellIndex));
+        Faction2Text.text = faction2.ToString();
+    }
+
+    public void BattleComplete(Base winner, Base loser, int cellIndex)
+    {
+        CombatInfo.SetActive(false);
+
+        Debug.Log($"{winner}, {loser}, {cellIndex}");
+
+        MapCtx.BattleComplete(winner, loser, cellIndex);
+        MapCtx.OnBattleComplete?.Invoke(cellIndex);
     }
 }

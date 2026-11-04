@@ -19,6 +19,7 @@ public class MapStateMachine : NetworkBehaviour
     FactionState _factionState;
     Dictionary<string, GameObject> _unitObjects;
     Dictionary<UnitType, UnitData> _dictOfUnits;
+    Dictionary<PlayerID, Base> _dictFaction;
 
     Cell _selectedCell;
     GameObject _movementBorder;
@@ -35,6 +36,10 @@ public class MapStateMachine : NetworkBehaviour
     public GameObject MovementBorder { get { return _movementBorder; } set { _movementBorder = value; } }
     public DijkstraResult MovementResult { get { return _movementResult; } set { _movementResult = value; } }
     public List<Unit> SelectedUnits { get { return _selectedUnits; } set { _selectedUnits = value; } }
+
+    public Action OnSelectCell;
+
+    public Action<int> OnBattleComplete;
 
     public Action<Unit> OnUnitSelect;
     public Action<Unit> OnUnitDeselect;
@@ -134,6 +139,11 @@ public class MapStateMachine : NetworkBehaviour
         _serverMap.AddFaction(playerID, facton);
     }
 
+    public void SetFaction(Dictionary<PlayerID, Base> dictFactions)
+    {
+        _dictFaction = dictFactions;
+    }
+
     [ServerRpc]
     async Task<ClientRuntime> SetupClientOnServer(RPCInfo info = default)
     {
@@ -186,7 +196,37 @@ public class MapStateMachine : NetworkBehaviour
         OnEndPhase?.Invoke();
     }
 
-    
+    // TEMP METHOD FOR COMBAT
+    [ServerRpc]
+    public void BattleComplete(Base winner, Base loser, int cellIndex)
+    {
+        PlayerID? playerID = _serverMap.GetPlayerID(loser);
+        if (playerID == null)
+            return;
+
+        Debug.Log($"{playerID.ToString()}, {loser}");
+
+        List<HexCellState> state = _serverMap.GetMap();
+        Dictionary<UnitType, Group> dictGroups = state[cellIndex].DictOfGroups[playerID.Value];
+
+        List<string> guids = new();
+        foreach (UnitType type in dictGroups.Keys)
+        {
+            foreach (Unit unit in dictGroups[type].ListOfUnits)
+            {
+                GameObject unitObj = _unitObjects[unit.GUID];
+                guids.Add(unit.GUID);
+            }
+        }
+
+        _serverMap.BattleComplete(playerID.Value, cellIndex);
+        GS.UnitSystem.DestroyUnitObjects(guids);
+    }
+
+    public Base GetFaction(PlayerID playerID)
+    {
+        return _dictFaction[playerID];
+    }
 
     public void SetFactionState(FactionState state)
     {
@@ -234,6 +274,7 @@ public class MapStateMachine : NetworkBehaviour
     {
         return _dictOfUnits[type].MetalCost;
     }
+
 
 
     public bool UnitExistOnCell(int cellIndex)

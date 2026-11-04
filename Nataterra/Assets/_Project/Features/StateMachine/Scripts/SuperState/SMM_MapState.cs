@@ -44,7 +44,6 @@ public class SMM_MapState : GameplayBaseState
     {
         Cell cell = TGS.CellGetAtMousePosition();
 
-
         // If selected cell exists
         if (MapCtx.SelectedCell != null)
         {
@@ -74,22 +73,8 @@ public class SMM_MapState : GameplayBaseState
         MapCtx.GS.UISystem.ClearSelectionIcons();
         MapCtx.SelectedUnits.Clear();
 
-        CheckForUnit();
+        MapCtx.OnSelectCell?.Invoke();
     }
 
-    public void CheckForUnit()
-    {
-        int cellIndex = MapCtx.SelectedCell.index;
-
-        if (MapCtx.UnitExistOnCell(cellIndex))
-        {
-            if (!MapCtx.GetState()[cellIndex].DictOfGroups.ContainsKey(MapCtx.LocalPlayerID)) 
-                return;
-
-            List<Unit> units = MapCtx.GetUnitList(cellIndex);
-            Dictionary<UnitType, Group> dictTypes = MapCtx.GetDictOfUnitTypes(cellIndex);
-
-            MapCtx.GS.UISystem.ShowSelectionIcons(dictTypes, cellIndex);
-        }
-    }
+    
 }

@@ -39,7 +39,7 @@ MonoBehaviour:
     overrideWhenPropagating: 1
   _defaultSceneRules:
     _cleanupScenesOnDisconnect: 0
-    removePlayerFromSceneOnDisconnect: 1
+    removePlayerFromSceneOnDisconnect: 0
     sceneCleanupModeOnDisconnect: 1
     alwaysIncludeDontDestroyOnLoadScene: 0
   _defaultIdentityRules:

@@ -19,7 +19,7 @@ public class SMM_MovementPhaseState : GameplayBaseState
         MapCtx.OnRequestEndPhase += RequestEndPhase;
         MapCtx.OnEndPhase += SwitchToResourcePhase;
 
-
+        MapCtx.OnSelectCell += CheckForUnit;
         MapCtx.OnUnitSelect += UnitSelect;
         MapCtx.OnUnitDeselect += UnitDeselect;
 
@@ -32,6 +32,7 @@ public class SMM_MovementPhaseState : GameplayBaseState
         MapCtx.OnRequestEndPhase -= RequestEndPhase;
         MapCtx.OnEndPhase -= SwitchToResourcePhase;
 
+        MapCtx.OnSelectCell -= CheckForUnit;
         MapCtx.OnUnitSelect -= UnitSelect;
         MapCtx.OnUnitDeselect -= UnitDeselect;
 
@@ -135,5 +136,21 @@ public class SMM_MovementPhaseState : GameplayBaseState
         MapCtx.SelectedCell = null;
 
         //MapCtx.SelectedUnits.Clear();
+    }
+
+    public void CheckForUnit()
+    {
+        int cellIndex = MapCtx.SelectedCell.index;
+
+        if (MapCtx.UnitExistOnCell(cellIndex))
+        {
+            if (!MapCtx.GetState()[cellIndex].DictOfGroups.ContainsKey(MapCtx.LocalPlayerID))
+                return;
+
+            List<Unit> units = MapCtx.GetUnitList(cellIndex);
+            Dictionary<UnitType, Group> dictTypes = MapCtx.GetDictOfUnitTypes(cellIndex);
+
+            MapCtx.GS.UISystem.ShowSelectionIcons(dictTypes, cellIndex);
+        }
     }
 }

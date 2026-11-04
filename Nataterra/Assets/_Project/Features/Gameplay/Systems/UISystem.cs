@@ -133,6 +133,14 @@ public class UISystem : NetworkBehaviour
         _uiManager.EnableCombatIcon(destination, position, destinationIcon);
     }
 
+    [ObserversRpc]
+    public void ShowCombatIconToAll(int cellIndex, bool enableIcon)
+    {
+        Vector3 position = _gs.TGS.CellGetPosition(cellIndex);
+        _uiManager.EnableCombatIcon(cellIndex, position, enableIcon);
+    }
+
+
     public void ShowSelectionIcons(Dictionary<UnitType, Group> dictTypes, int cellIndex)
     {
         Vector3 position = _gs.TGS.CellGetPosition(cellIndex);
@@ -142,5 +150,10 @@ public class UISystem : NetworkBehaviour
     public void ClearSelectionIcons()
     {
         _uiManager.ClearSelectionIcons();
+    }
+
+    public void ShowCombatInfo(Base faction1, Base faction2, int cellIndex)
+    {
+        _uiManager.ShowCombatInfo(faction1, faction2, cellIndex);
     }
 }

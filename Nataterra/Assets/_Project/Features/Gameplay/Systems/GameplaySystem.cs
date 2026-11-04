@@ -67,4 +67,10 @@ public class GameplaySystem : NetworkBehaviour
     {
         MSM.SetFactionState(state);
     }
+
+    [ObserversRpc]
+    public void SetFaction(Dictionary<PlayerID, Base> dictFactions)
+    {
+        MSM.SetFaction(dictFactions);
+    }
 }
