@@ -85,5 +85,7 @@ public class AH_UnitHandler : IActionHandler<AC_UnitInitialSpawnCommand>, IActio
 
         _gs.UnitSystem.MoveUnit(command.ListOfUnitGUID, listHexes, start, end);
         _gs.SetStateChanges(_map.GetStateChanges());
+
+        _map.OnMoveUnit?.Invoke(command.PlayerID, _map);
     }
 }

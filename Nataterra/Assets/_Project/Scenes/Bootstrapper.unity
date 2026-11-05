@@ -178,6 +178,9 @@ MonoBehaviour:
   listOfFactions:
   - {fileID: 11400000, guid: f88616fb5e630de42accfac0b3e4ae49, type: 2}
   - {fileID: 11400000, guid: e0c677f8d8bfa8f4b87057598200321e, type: 2}
+  listOfVictoryConditions:
+  - {fileID: 11400000, guid: ac658542569ab994fb2ebbadba4fc356, type: 2}
+  - {fileID: 11400000, guid: c765307711564f5439965f0bd6d93753, type: 2}
 --- !u!1 &309907963
 GameObject:
   m_ObjectHideFlags: 0

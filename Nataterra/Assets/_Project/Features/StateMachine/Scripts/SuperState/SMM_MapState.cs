@@ -32,7 +32,14 @@ public class SMM_MapState : GameplayBaseState
         InputManager.Instance.OnLeftClickEvent -= InputCellSelection;
     }
 
-    public override void CheckSwitchState() { }
+    public override void CheckSwitchState()
+    {
+        if (MapCtx.VictoryCondition == null)
+            return;
+
+        SetSubState(Factory.VictoryState());
+        CurrentSubState.EnterState();
+    }
 
     public override void InitializeSubState() 
     {

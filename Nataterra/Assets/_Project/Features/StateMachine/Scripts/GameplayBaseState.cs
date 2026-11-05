@@ -98,6 +98,9 @@ public abstract class GameplayBaseState
     }
     protected void SetSubState(GameplayBaseState newSubState)
     {
+        if (_currentSubState != null)
+            _currentSubState.ExitState();
+
         // Sets the supers sub state
         _currentSubState = newSubState;
 

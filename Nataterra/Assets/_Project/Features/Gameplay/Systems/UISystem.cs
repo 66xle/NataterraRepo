@@ -104,7 +104,6 @@ public class UISystem : NetworkBehaviour
         _gs.RemoveEventQueue();
     }
 
-
     [ObserversRpc]
     public void ShowFactionTurnToAll(Base faction)
     {
@@ -123,6 +122,20 @@ public class UISystem : NetworkBehaviour
         _uiManager.EnableEndPhaseButton(value);
     }
 
+
+    public void ShowSelectionIcons(Dictionary<UnitType, Group> dictTypes, int cellIndex)
+    {
+        Vector3 position = _gs.TGS.CellGetPosition(cellIndex);
+        _uiManager.ShowSelectionIcons(dictTypes, position);
+    }
+
+    public void ClearSelectionIcons()
+    {
+        _uiManager.ClearSelectionIcons();
+    }
+
+
+
     [ObserversRpc]
     public void ShowCombatIconToAll(int origin, int destination, bool originIcon, bool destinationIcon)
     {
@@ -140,20 +153,14 @@ public class UISystem : NetworkBehaviour
         _uiManager.EnableCombatIcon(cellIndex, position, enableIcon);
     }
 
-
-    public void ShowSelectionIcons(Dictionary<UnitType, Group> dictTypes, int cellIndex)
-    {
-        Vector3 position = _gs.TGS.CellGetPosition(cellIndex);
-        _uiManager.ShowSelectionIcons(dictTypes, position);
-    }
-
-    public void ClearSelectionIcons()
-    {
-        _uiManager.ClearSelectionIcons();
-    }
-
     public void ShowCombatInfo(Base faction1, Base faction2, int cellIndex)
     {
         _uiManager.ShowCombatInfo(faction1, faction2, cellIndex);
+    }
+
+    
+    public void ShowVictoryUI(VictoryCondition victory)
+    {
+        _uiManager.ShowVictoryUI(victory);
     }
 }

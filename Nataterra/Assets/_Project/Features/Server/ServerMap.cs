@@ -19,6 +19,8 @@ public class ServerMap
         _map = wrapper;
         _gs = GS;
 
+        _map.OnVictoryComplete += PlayerVictory;
+
         _commandProcessor.Register<AC_UnitInitialSpawnCommand>(new AH_UnitHandler(_gs, _map));
         _commandProcessor.Register<AC_UnitMoveCommand>(new AH_UnitHandler(_gs, _map));
 
@@ -30,14 +32,20 @@ public class ServerMap
         _commandProcessor.Process(command);
     }
 
-    public void BattleComplete(PlayerID playerID, int cellIndex)
+    public void BattleComplete(PlayerID winner, PlayerID loser, int cellIndex)
     {
-        _map.RemovePlayerUnits(playerID, cellIndex);
-        _map.EvaluateCombatCell(playerID, cellIndex);
+        _map.RemovePlayerUnits(loser, cellIndex);
+        _map.EvaluateCombatCell(winner, cellIndex);
 
         _gs.UISystem.ShowCombatIconToAll(cellIndex, false);
-
         _gs.SetStateChanges(_map.GetStateChanges());
+
+        _map.OnBattleComplete?.Invoke(winner, _map);
+    }
+
+    void PlayerVictory(VictoryCondition victory)
+    {
+        _gs.PlayerVictoryToAll(victory);
     }
 
     public PlayerID? GetPlayerID(Base faction)
@@ -100,5 +108,10 @@ public class ServerMap
 
         // update to all clients
         _gs.SetFaction(_map.GetFactionDict());
+    }
+
+    public void AddVictoryCondition(PlayerID player, List<VictoryConditionData> victories)
+    {
+        _map.AddVictoryCondition(player, victories);
     }
 }

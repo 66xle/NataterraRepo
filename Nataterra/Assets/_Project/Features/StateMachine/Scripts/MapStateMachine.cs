@@ -26,7 +26,11 @@ public class MapStateMachine : NetworkBehaviour
     DijkstraResult _movementResult;
     PlayerID _localPlayerID;
 
+    VictoryCondition _victory;
+
     List<Unit> _selectedUnits = new();
+
+    public VictoryCondition VictoryCondition { get { return _victory; } set { _victory = value; } }
 
     public Dictionary<UnitType, UnitData> DictOfUnits { get { return _dictOfUnits; } }
     public FactionState FactionState { get { return _factionState; } }
@@ -154,6 +158,9 @@ public class MapStateMachine : NetworkBehaviour
         client.MapState = _serverMap.GetMap();
         client.FactionState = _serverMap.GetFactionState(info.sender);
 
+        _serverMap.AddVictoryCondition(info.sender, GameManager.Instance.ListOfVictoryConditions);
+
+
         return client;
     }
 
@@ -198,16 +205,18 @@ public class MapStateMachine : NetworkBehaviour
 
     // TEMP METHOD FOR COMBAT
     [ServerRpc]
-    public void BattleComplete(Base winner, Base loser, int cellIndex)
+    public void ServerBattleComplete(Base winner, Base loser, int cellIndex)
     {
-        PlayerID? playerID = _serverMap.GetPlayerID(loser);
-        if (playerID == null)
+        PlayerID? winnerID = _serverMap.GetPlayerID(winner);
+        PlayerID? loserID = _serverMap.GetPlayerID(loser);
+        if (loserID == null || winnerID == null)
+        {
+            Debug.LogError("[MSM] ServerBattleComplete: Cannot find winner/loser ID");
             return;
-
-        Debug.Log($"{playerID.ToString()}, {loser}");
+        }
 
         List<HexCellState> state = _serverMap.GetMap();
-        Dictionary<UnitType, Group> dictGroups = state[cellIndex].DictOfGroups[playerID.Value];
+        Dictionary<UnitType, Group> dictGroups = state[cellIndex].DictOfGroups[loserID.Value];
 
         List<string> guids = new();
         foreach (UnitType type in dictGroups.Keys)
@@ -219,7 +228,7 @@ public class MapStateMachine : NetworkBehaviour
             }
         }
 
-        _serverMap.BattleComplete(playerID.Value, cellIndex);
+        _serverMap.BattleComplete(winnerID.Value, loserID.Value, cellIndex);
         GS.UnitSystem.DestroyUnitObjects(guids);
     }
 

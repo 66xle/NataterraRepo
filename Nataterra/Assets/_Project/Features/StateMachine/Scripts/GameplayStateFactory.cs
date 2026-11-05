@@ -10,6 +10,7 @@ public enum GameplayState
     ResourcePhase,
     CombatPhase,
     DevelopmentPhase,
+    VictoryState,
     Combat,
 
 }
@@ -29,6 +30,7 @@ public class GameplayStateFactory
         _states[GameplayState.ResourcePhase] = new SMM_ResourcePhaseState(_content, this);
         _states[GameplayState.CombatPhase] = new SMM_CombatPhaseState(_content, this);
         _states[GameplayState.DevelopmentPhase] = new SMM_DevelopmentPhaseState(_content, this);
+        _states[GameplayState.VictoryState] = new SMM_VictoryState(_content, this);
 
         _states[GameplayState.Combat] = new SMC_CombatState(_content, this);
     }
@@ -66,5 +68,10 @@ public class GameplayStateFactory
     public GameplayBaseState DevelopmentPhase()
     {
         return _states[GameplayState.DevelopmentPhase];
+    }
+
+    public GameplayBaseState VictoryState()
+    {
+        return _states[GameplayState.VictoryState];
     }
 }

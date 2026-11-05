@@ -34,6 +34,10 @@ public partial class UIManager : MonoBehaviour
     [SerializeField] Button Faction2Button;
     [SerializeField] TMP_Text Faction2Text;
 
+    [Header("Victory")]
+    [SerializeField] GameObject VictoryUI;
+    [SerializeField] TMP_Text VictoryText;
+
     [AlchemySerializeField, NonSerialized]
     public Dictionary<UnitType, Sprite> DictUnitTextures = new();
 
@@ -63,6 +67,8 @@ public partial class UIManager : MonoBehaviour
         MapCtx = InstanceHandler.GetInstance<MapStateMachine>();
     }
 
+    #region Units
+
     public void SpawnUnitUI(UnitData data)
     {
         // Spawn UI
@@ -78,6 +84,9 @@ public partial class UIManager : MonoBehaviour
         _listOfUnitUI[index].SetUnitAvailiable(amount);
     }
 
+    #endregion
+
+    #region Show Phase
 
     public async Task ShowPhaseUI(string text)
     {
@@ -99,7 +108,9 @@ public partial class UIManager : MonoBehaviour
         PhaseTitle.transform.parent.gameObject.SetActive(false);
     }
 
-    
+    #endregion
+
+    #region End Phase Button
 
     public void TriggerEndPhaseButton()
     {
@@ -114,6 +125,9 @@ public partial class UIManager : MonoBehaviour
         EndPhaseButton.interactable = value;
     }
 
+    #endregion
+
+    #region Unit Selection
 
     public void ShowSelectionIcons(Dictionary<UnitType, Group> dictTypes, Vector3 spawnPosition)
     {
@@ -186,6 +200,9 @@ public partial class UIManager : MonoBehaviour
         }
     }
 
+    #endregion
+
+    #region Combat
 
     public void EnableCombatIcon(int cellIndex, Vector3 position, bool enable)
     {
@@ -227,7 +244,18 @@ public partial class UIManager : MonoBehaviour
 
         Debug.Log($"{winner}, {loser}, {cellIndex}");
 
-        MapCtx.BattleComplete(winner, loser, cellIndex);
-        MapCtx.OnBattleComplete?.Invoke(cellIndex);
+        MapCtx.ServerBattleComplete(winner, loser, cellIndex);
+        MapCtx.OnBattleComplete?.Invoke(cellIndex); 
+    }
+
+    #endregion
+
+    public void ShowVictoryUI(VictoryCondition victory)
+    {
+        Time.timeScale = 0;
+
+        VictoryUI.SetActive(true);
+
+        VictoryText.text = $"{victory.Winner} has won. {victory.Title}: {victory.Description}";
     }
 }

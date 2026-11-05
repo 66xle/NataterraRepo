@@ -29,6 +29,8 @@ public class SMM_MovementPhaseState : GameplayBaseState
     public override void FixedUpdateState() { }
     public override void ExitState() 
     {
+        Debug.Log("Exit Movement State");
+
         MapCtx.OnRequestEndPhase -= RequestEndPhase;
         MapCtx.OnEndPhase -= SwitchToResourcePhase;
 

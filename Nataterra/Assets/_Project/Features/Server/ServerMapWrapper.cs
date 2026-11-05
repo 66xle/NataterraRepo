@@ -1,10 +1,12 @@
 using PurrNet;
 using PurrNet.Packing;
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using TGS;
 using UnityEngine;
 using static PurrNet.Modules.HierarchyV2;
+using static UnityEditor.LightingExplorerTableColumn;
 using static UnityEngine.UI.Image;
 
 public struct StateChange
@@ -35,9 +37,18 @@ public class ServerMapWrapper
     private Dictionary<PlayerID, Base> _dictFaction;
     private Dictionary<Base, FactionState> _factionState;
 
+    private Dictionary<PlayerID, List<VictoryCondition>> _dictVictory;
+
     public Dictionary<UnitType, UnitData> DictOfUnits { get { return _dictOfUnits; } }
     public Dictionary<Base, FactionSettings> FactionSettings { get { return _factionSettings; } }
     public PlayerID CurrentPlayerTurn { get { return _playerTurnQueue[0]; } }
+
+    public Action<PlayerID, ServerMapWrapper> OnMoveUnit;
+    public Action<PlayerID, ServerMapWrapper> OnPlayerEliminated;
+    public Action<PlayerID, ServerMapWrapper> OnBattleComplete;
+
+    public Action<VictoryCondition> OnVictoryComplete;
+
 
     public ServerMapWrapper(List<HexCellState> state, List<Cell> cells, int[] basesPlaced, List<FactionData> factionData, Dictionary<UnitType, UnitData> dictOfUnits)
     {
@@ -51,6 +62,7 @@ public class ServerMapWrapper
         _results = new();
         _dictFaction = new();
         _playerTurnQueue = new();
+        _dictVictory = new();
 
         _phaseState = GameplayState.WaitingForTurn;
 
@@ -436,7 +448,7 @@ public class ServerMapWrapper
     #endregion
 
 
-    #region Faction
+    #region Faction Helper
     public int GetBaseCellIndex(Base faction)
     {
         return _basesPlaced[(int)faction];
@@ -458,6 +470,35 @@ public class ServerMapWrapper
 
     #endregion
 
+
+    #region Victory Condition
+
+    public void AddVictoryCondition(PlayerID player, List<VictoryConditionData> victories)
+    {
+        List<VictoryCondition> victoryConditions = new();
+
+        foreach (VictoryConditionData data in victories)
+        {
+            VictoryCondition vc = DetermineVictoryCondition(data);
+            victoryConditions.Add(vc);
+        }
+
+        _dictVictory.Add(player, victoryConditions);
+    }
+
+    VictoryCondition DetermineVictoryCondition(VictoryConditionData data)
+    {
+        switch (data.Type)
+        {
+            case VictoryConditionType.BattlefieldDominance:
+                return new VC_BattlefieldDominance(data, this);
+
+            default:
+                return new VC_LastFactionStanding(data, this);
+        }
+    }
+
+    #endregion
 
     public void NextPlayerTurn()
     {

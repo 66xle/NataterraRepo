@@ -1,9 +1,7 @@
 using PurrNet;
 using System;
 using System.Collections.Generic;
-using System.Threading.Tasks;
 using TGS;
-using UnityEngine;
 
 public class GameplaySystem : NetworkBehaviour
 {
@@ -51,7 +49,11 @@ public class GameplaySystem : NetworkBehaviour
         }
     }
 
-
+    [ObserversRpc]
+    public void PlayerVictoryToAll(VictoryCondition victory)
+    {
+        MSM.VictoryCondition = victory;
+    }
 
     [ObserversRpc]
     public void SetStateChanges(List<StateChange> changes)
