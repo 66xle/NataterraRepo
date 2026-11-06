@@ -55,6 +55,7 @@ public class FormationController : MonoBehaviour
 
     private List<FormationAgent> _agents = new();
 
+    public Vector3 Destination => _aiPath.destination;
     public float Cohesion => _currentCohesion;
     public float AgentSpeed => _agentSpeed;
 
