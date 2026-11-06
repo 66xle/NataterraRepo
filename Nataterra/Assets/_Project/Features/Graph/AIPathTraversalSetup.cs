@@ -9,6 +9,8 @@ using UnityEngine;
 public class AIPathTraversalSetup : MonoBehaviour
 {
     [Header("Corridor")]
+    [SerializeField] private GraphUpdateScene CorridorScene;
+    [SerializeField] bool EnableCorridor = true;
     [SerializeField] int CorridorTag = 3;
     [SerializeField] int PenaltyWidth = 4;
     [SerializeField] uint MaxPenalty = 1000;
@@ -26,6 +28,9 @@ public class AIPathTraversalSetup : MonoBehaviour
 
     private void Awake()
     {
+        if (!EnableCorridor)
+            return;
+
         Initialize();
 
         _seeker = GetComponent<Seeker>();
@@ -48,18 +53,7 @@ public class AIPathTraversalSetup : MonoBehaviour
     public void Initialize()
     {
         GridGraph graph = AstarPath.active.data.gridGraph;
-        _allowedNodes = new();
-
-        for (int z = 0; z < graph.depth; z++)
-        {
-            for (int x = 0; x < graph.width; x++)
-            {
-                GridNodeBase node = graph.GetNode(x, z);
-
-                if (node != null && node.Tag == CorridorTag)
-                    _allowedNodes.Add(node);
-            }
-        }
+        _allowedNodes = _allowedNodes = CorridorUtility.GetAllowedNodes(graph, CorridorScene);
 
         _edgePenalties = CorridorUtility.CalculateEdgePenalties(graph, _allowedNodes, PenaltyWidth, MaxPenalty);
         _provider = new CorridorTraversal(_allowedNodes, _edgePenalties);

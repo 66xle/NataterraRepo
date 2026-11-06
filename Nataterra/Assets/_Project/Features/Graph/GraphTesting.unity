@@ -119,6 +119,127 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1 &92495654
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 92495658}
+  - component: {fileID: 92495657}
+  - component: {fileID: 92495656}
+  - component: {fileID: 92495655}
+  m_Layer: 0
+  m_Name: GUO Moutain (1)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &92495655
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 92495654}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: efee954c69f0d421086729bb8df1137f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: AstarPathfindingProject::Pathfinding.GraphUpdateScene
+  version: 1
+  uniqueID: 8222480165990026508
+  points: []
+  convex: 1
+  minBoundsHeight: 1
+  penaltyDelta: 0
+  modifyWalkability: 0
+  setWalkability: 0
+  applyOnStart: 1
+  applyOnScan: 1
+  updatePhysics: 0
+  resetPenaltyOnPhysics: 1
+  updateErosion: 1
+  modifyTag: 1
+  setTag: 2
+  legacyMode: 0
+  serializedVersion: 1
+  legacyUseWorldSpace: 0
+--- !u!23 &92495656
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 92495654}
+  m_Enabled: 0
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 73c176f402d2c2f4d929aa5da7585d17, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &92495657
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 92495654}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!4 &92495658
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 92495654}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.009149155, y: -0.3804912, z: -0.022229524, w: 0.92447215}
+  m_LocalPosition: {x: -0.85, y: -13.59, z: 26.48}
+  m_LocalScale: {x: 16.157862, y: 0.64169854, z: 10.200949}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -44.742, z: -2.755}
 --- !u!1 &164164519
 GameObject:
   m_ObjectHideFlags: 0
@@ -209,7 +330,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &389610769
+--- !u!1 &347396112
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -217,107 +338,43 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 389610773}
-  - component: {fileID: 389610772}
-  - component: {fileID: 389610771}
-  - component: {fileID: 389610770}
+  - component: {fileID: 347396114}
+  - component: {fileID: 347396113}
   m_Layer: 0
-  m_Name: Plane
+  m_Name: GameObject (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
---- !u!64 &389610770
-MeshCollider:
+  m_IsActive: 1
+--- !u!114 &347396113
+MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 389610769}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
+  m_GameObject: {fileID: 347396112}
   m_Enabled: 1
-  serializedVersion: 5
-  m_Convex: 0
-  m_CookingOptions: 30
-  m_Mesh: {fileID: 10209, guid: 0000000000000000e000000000000000, type: 0}
---- !u!23 &389610771
-MeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 389610769}
-  m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: 73c176f402d2c2f4d929aa5da7585d17, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 0
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!33 &389610772
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 389610769}
-  m_Mesh: {fileID: 10209, guid: 0000000000000000e000000000000000, type: 0}
---- !u!4 &389610773
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd2cfff5dfa8c4244aa00fea9675adb2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: AstarPathfindingProject::Pathfinding.NodeLink2
+  version: 1
+  uniqueID: 879539248293736598
+  end: {fileID: 1070427324}
+  costFactor: 1
+  oneWay: 0
+--- !u!4 &347396114
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 389610769}
+  m_GameObject: {fileID: 347396112}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -7.93367, y: -22.90396, z: 9.81081}
-  m_LocalScale: {x: 4.5214, y: 4.5214, z: 4.5214}
+  m_LocalPosition: {x: -4.37, y: -13.461, z: 18.72}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -561,6 +618,55 @@ MonoBehaviour:
   m_AreaLightEmissiveMeshShadowCastingMode: 0
   m_AreaLightEmissiveMeshMotionVectorGenerationMode: 0
   m_AreaLightEmissiveMeshLayer: -1
+--- !u!1 &1070427323
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1070427324}
+  - component: {fileID: 1070427325}
+  m_Layer: 0
+  m_Name: GameObject
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1070427324
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1070427323}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -18.39, y: -24.55, z: 10.61}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1070427325
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1070427323}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd2cfff5dfa8c4244aa00fea9675adb2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: AstarPathfindingProject::Pathfinding.NodeLink2
+  version: 1
+  uniqueID: 5975371267089854304
+  end: {fileID: 347396114}
+  costFactor: 1
+  oneWay: 0
 --- !u!1 &1394820240
 GameObject:
   m_ObjectHideFlags: 0
@@ -607,14 +713,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: AstarPathfindingProject::AstarPath
   version: 1
   data:
-    dataString: UEsDBBQAAAgIAABYIewCUT/gawIAACkFAAALACQAZ3JhcGgwLmpzb24KACAAAAAAAAEAGAAAgD7V3rGdAQCAPtXesZ0BAIA+1d6xnQFlVE1zmzAQ/SsenRsP2ATs3lriOD0k8cTt5MJFgcVoLCRGErGdjP97V0I2hJwQ+95+vV3pkzChG8iNVGvFikdZAPk5IfZMfkx68AGOdCfFln3AhfPKClNZEnWcF2qYRHto3bSswSiW/xI7bskBGlvBSqnqVbGDVGqj0VxSrgEhJY31Fmj6nJCjdzj574f9Ts54ykEYUD3rJpku42QeBVHi+TfzZLpYJovQ+81n0+h2uQydeytyTusGCttGHyWMLtnw5IgCW/ScYHprE0vOmfYVEnNqnAIpbXSL/SGhYBQ7drXZ1BWwXWXwZzZ0fi5LDcZ3pejpjikUrotKfstOzZrqfVfbO+UtXHvvQj5+Q8NgFjlCqWT9cMkbxmgxFcv3L/SUU20Gag/Nd1/rbsWB8j194/BagXiSayVbUSBoVGtdWw2zu0Goa2tpBfm+53XFjoxt832+YT/fs2v+mHJWv3nl8HfLpRN7aT1A4WD+YLluW7SPg1Zbwj8Nf+luuFYeuGdKG4R8OmFre5OtslSycoLZVlqTSiXAmX3FDQjKzWmDYcx4fiNskHaE3FN7gXxyj13uxcjFmXt+EIygjTxcR6UreXgEXT23hjMxDGaRJxQqlUJ0+6VHqPXbtqqkOfTN7lpWfF0tEsclJHGUzxbzaJ7H8xsoIQzifL6gSVlE4YK4zWMCG6V801Xq9cGxDUURuGeXl2WyVrRxy14oelizj1oORGeilNtcAYjnryE0KMyC17JYFQwl2oIxTLiJk8+McJnvociugTLX6upoFM36KBlp2Ls01pKR1L0nGbHm6ypvFLwzONjkl2Bncv4PUEsDBBQAAAgIAABYIex2RewwbQAAAHgAAAAJACQAbWV0YS5qc29uCgAgAAAAAAABABgAAIA+1d6xnQEAgD7V3rGdAQCAPtXesZ0Bq1YqSy0qzszPU7JSMNEz0jM011FQSi9KLMgoBooYgjilmSkgdrSSmVlaqrmZSbKRhbGJcbKZsW5qWqqhgVmysUWieVqKiaGFUixQfUllQapfYm4qRE9AYklGWmZeSmZeup57UWaKO8hopdhaAFBLAQItABQAAAgIAABYIewCUT/gawIAACkFAAALACQAAAAAAAAAAAAAAAAAAABncmFwaDAuanNvbgoAIAAAAAAAAQAYAACAPtXesZ0BAIA+1d6xnQEAgD7V3rGdAVBLAQItABQAAAgIAABYIex2RewwbQAAAHgAAAAJACQAAAAAAAAAAAAAALgCAABtZXRhLmpzb24KACAAAAAAAAEAGAAAgD7V3rGdAQCAPtXesZ0BAIA+1d6xnQFQSwUGAAAAAAIAAgC4AAAAcAMAAAAA
+    dataString: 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
     upgradeData: 
     file_cachedStartup: {fileID: 0}
     data_cachedStartup: 
     cacheStartup: 0
   showNavGraphs: 1
   showUnwalkableNodes: 0
-  debugMode: 4
+  debugMode: 6
   debugFloor: 0
   debugRoof: 1
   manualDebugFloorRoof: 0
@@ -709,7 +815,7 @@ Transform:
   m_GameObject: {fileID: 1402554757}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -34.66, y: -26.39, z: 17.15}
+  m_LocalPosition: {x: -29.55, y: -26.39, z: 8.64}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -812,9 +918,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 920160705a3dcc347afd0045a01000d6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AIPathTraversalSetup
+  CorridorScene: {fileID: 1663902363}
+  EnableCorridor: 1
   CorridorTag: 3
   PenaltyWidth: 4
   MaxPenalty: 1000
+  ShowDebug: 1
+  ShowOutsideNodes: 0
+  NodeSize: 0.5
 --- !u!1 &1602764037
 GameObject:
   m_ObjectHideFlags: 0
@@ -921,7 +1032,7 @@ MonoBehaviour:
   - {x: 0.5273997, y: 0.2582787, z: 0.49506834}
   - {x: -0.5036644, y: -0.5271093, z: 0.4919808}
   - {x: -0.46624961, y: -0.5004476, z: -0.5304738}
-  convex: 1
+  convex: 0
   minBoundsHeight: 1
   penaltyDelta: 0
   modifyWalkability: 1
@@ -1390,6 +1501,127 @@ MonoBehaviour:
   target: {fileID: 164164523}
   onlyOnDoubleClick: 1
   use2D: 0
+--- !u!1 &2059710718
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2059710722}
+  - component: {fileID: 2059710721}
+  - component: {fileID: 2059710720}
+  - component: {fileID: 2059710723}
+  m_Layer: 0
+  m_Name: GUO Moutain
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!23 &2059710720
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2059710718}
+  m_Enabled: 0
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 73c176f402d2c2f4d929aa5da7585d17, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &2059710721
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2059710718}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!4 &2059710722
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2059710718}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -2.55, y: -19.33, z: 24.79}
+  m_LocalScale: {x: 27.691946, y: 7.7131157, z: 27.691946}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2059710723
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2059710718}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: efee954c69f0d421086729bb8df1137f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: AstarPathfindingProject::Pathfinding.GraphUpdateScene
+  version: 1
+  uniqueID: 6919546833983317225
+  points: []
+  convex: 1
+  minBoundsHeight: 1
+  penaltyDelta: 0
+  modifyWalkability: 1
+  setWalkability: 0
+  applyOnStart: 1
+  applyOnScan: 1
+  updatePhysics: 0
+  resetPenaltyOnPhysics: 1
+  updateErosion: 1
+  modifyTag: 1
+  setTag: 1
+  legacyMode: 0
+  serializedVersion: 1
+  legacyUseWorldSpace: 0
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -1398,8 +1630,11 @@ SceneRoots:
   - {fileID: 735484798}
   - {fileID: 1394820241}
   - {fileID: 1602764038}
-  - {fileID: 389610773}
   - {fileID: 1719664079}
   - {fileID: 1402554758}
   - {fileID: 164164523}
   - {fileID: 1663902362}
+  - {fileID: 2059710722}
+  - {fileID: 92495658}
+  - {fileID: 1070427324}
+  - {fileID: 347396114}
