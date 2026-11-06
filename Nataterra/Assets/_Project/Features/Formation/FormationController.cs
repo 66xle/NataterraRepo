@@ -200,13 +200,10 @@ public class FormationController : MonoBehaviour
 
     private void TeleportToFurthestAgent(Vector3 destination)
     {
-        if (_agents.Count == 0)
-            return;
-
         Vector3 direction = destination - transform.position;
         direction.y = 0f;
 
-        if (direction.sqrMagnitude < 0.01f)
+        if (direction.sqrMagnitude <= 0.001f)
             return;
 
         direction.Normalize();
@@ -216,9 +213,6 @@ public class FormationController : MonoBehaviour
 
         foreach (FormationAgent agent in _agents)
         {
-            if (agent == null)
-                continue;
-
             Vector3 offset = agent.transform.position - transform.position;
             offset.y = 0f;
 
@@ -237,23 +231,19 @@ public class FormationController : MonoBehaviour
         Vector3 teleportPosition = furthestAgent.transform.position;
 
         _aiPath.Teleport(teleportPosition);
+
+        _lastDestination = destination;
     }
 
     private void UpdateFormationRotation()
     {
-        if (_aiPath == null)
-            return;
-
-        Vector3 direction = _aiPath.velocity;
+        Vector3 direction = _aiPath.steeringTarget - transform.position;
         direction.y = 0f;
 
-        if (direction.sqrMagnitude < 0.01f)
+        if (direction.sqrMagnitude <= 0.001f)
             return;
 
-        Quaternion targetRotation = Quaternion.LookRotation(
-            direction.normalized,
-            Vector3.up
-        );
+        Quaternion targetRotation = Quaternion.LookRotation(direction);
 
         transform.rotation = Quaternion.Slerp(
             transform.rotation,
