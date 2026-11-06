@@ -31,6 +31,7 @@ public class FormationController : MonoBehaviour
     [SerializeField] private AIPath _aiPath;
     [SerializeField] private AIDestinationSetter _destinationSetter;
     [SerializeField] private float _formationSpeed = 5f;
+    [SerializeField] private float _agentSpeed = 5f;
 
     [Header("Separation")]
     [SerializeField] private float _separationRadius = 2f;
@@ -58,11 +59,13 @@ public class FormationController : MonoBehaviour
     [Header("Cohesion")]
     [SerializeField] private float _cohesionDistance = 1.5f;
     [SerializeField] private float _cohesionResponse = 2f;
+    [SerializeField, Range(0f, 1f)] private float _minimumCohesionSpeed = 0.3f;
 
     private float _currentCohesion = 1f;
 
     public float Cohesion => _currentCohesion;
 
+    public float AgentSpeed => _agentSpeed;
     public Vector3 Position => transform.position;
     public Quaternion Rotation => transform.rotation;
     public int AgentCount => _agents.Count;
@@ -91,7 +94,13 @@ public class FormationController : MonoBehaviour
             _cohesionResponse * Time.deltaTime
         );
 
-        _aiPath.maxSpeed = _formationSpeed * _currentCohesion;
+        float speedMultiplier = Mathf.Lerp(
+            _minimumCohesionSpeed,
+            1f,
+            _currentCohesion
+        );
+
+        _aiPath.maxSpeed = _formationSpeed * speedMultiplier;
     }
 
     private float CalculateCohesion()

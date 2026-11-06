@@ -8,6 +8,9 @@ public class FormationAgent : MonoBehaviour
     [SerializeField] private FormationController _formation;
     [SerializeField] private AIDestinationSetter _destinationSetter;
 
+
+    private AIPath _aiPath;
+
     private int _slotIndex;
     private Transform _slotTarget;
 
@@ -15,6 +18,9 @@ public class FormationAgent : MonoBehaviour
 
     private void Awake()
     {
+        _aiPath = GetComponent<AIPath>();
+        _aiPath.maxSpeed = _formation.AgentSpeed;
+
         GameObject target = new GameObject($"{name}_FormationTarget");
         _slotTarget = target.transform;
 

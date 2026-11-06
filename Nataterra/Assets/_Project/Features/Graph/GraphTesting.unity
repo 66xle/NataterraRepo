@@ -2558,7 +2558,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Formation::FormationController
   _aiPath: {fileID: 2040621910}
   _destinationSetter: {fileID: 2040621909}
-  _formationSpeed: 3
+  _formationSpeed: 4
+  _agentSpeed: 5
+  _separationRadius: 2
+  _separationStrength: 1
   _agents:
   - {fileID: 1402554762}
   - {fileID: 1038783724}
@@ -2573,6 +2576,7 @@ MonoBehaviour:
   _rotationSpeed: 8
   _cohesionDistance: 2
   _cohesionResponse: 2
+  _minimumCohesionSpeed: 0.3
 --- !u!114 &2040621909
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2612,7 +2616,7 @@ MonoBehaviour:
   repathRateCompatibility: NaN
   canSearchCompability: 0
   orientation: 0
-  enableRotation: 1
+  enableRotation: 0
   autoRepath:
     mode: 2
     interval: 0.5
