@@ -4,7 +4,7 @@ using Alchemy.Inspector;
 using System.Collections;
 
 
-public class EdgePenalty : MonoBehaviour
+public class GraphManager : MonoBehaviour
 {
     private void Start()
     {

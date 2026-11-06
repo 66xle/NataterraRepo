@@ -2,16 +2,14 @@ using Alchemy.Inspector;
 using DrawXXL;
 using Pathfinding;
 using System.Collections.Generic;
-using Unity.VisualScripting;
 using UnityEngine;
 
-[RequireComponent(typeof(Seeker))]
-public class AIPathTraversalSetup : MonoBehaviour
+
+public class AITraversal : MonoBehaviour
 {
     [Header("Corridor")]
     [SerializeField] private GraphUpdateScene CorridorScene;
     [SerializeField] bool EnableCorridor = true;
-    [SerializeField] int CorridorTag = 3;
     [SerializeField] int PenaltyWidth = 4;
     [SerializeField] uint MaxPenalty = 1000;
 
@@ -20,7 +18,9 @@ public class AIPathTraversalSetup : MonoBehaviour
     [SerializeField] private bool ShowOutsideNodes;
     [SerializeField] private float NodeSize = 0.3f;
 
-    private Seeker _seeker;
+    [Header("AI")]
+    [SerializeField] List<Seeker> Seekers;
+
     private CorridorTraversal _provider;
 
     private HashSet<GraphNode> _allowedNodes;
@@ -33,14 +33,18 @@ public class AIPathTraversalSetup : MonoBehaviour
 
         Initialize();
 
-        _seeker = GetComponent<Seeker>();
-        _seeker.preProcessPath += OnPreProcessPath;
+        foreach (Seeker seeker in Seekers)
+        {
+            seeker.preProcessPath += OnPreProcessPath;
+        }
     }
 
     private void OnDestroy()
     {
-        if (_seeker != null)
-            _seeker.preProcessPath -= OnPreProcessPath;
+        foreach (Seeker seeker in Seekers)
+        {
+            seeker.preProcessPath -= OnPreProcessPath;
+        }
     }
 
     private void OnPreProcessPath(Path path)
@@ -49,7 +53,7 @@ public class AIPathTraversalSetup : MonoBehaviour
             path.traversalProvider = _provider;
     }
 
-    [Button]
+
     public void Initialize()
     {
         GridGraph graph = AstarPath.active.data.gridGraph;
