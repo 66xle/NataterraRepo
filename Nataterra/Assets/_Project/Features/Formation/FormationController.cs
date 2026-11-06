@@ -44,10 +44,13 @@ public class FormationController : MonoBehaviour
     [Header("Slot Assignment")]
     [SerializeField] private float _reassignmentInterval = 0.5f;
     [SerializeField] private float _reassignmentThreshold = 0.5f;
+    [SerializeField] private float _rotationReassignmentAngle = 5f;
 
     private float _currentCohesion = 1f;
     private float _reassignmentTimer;
     private bool _hasAssignedSlots;
+
+    private Quaternion _lastAssignmentRotation;
 
     // Temp Testing
     private Vector3 _lastDestination;
@@ -88,7 +91,6 @@ public class FormationController : MonoBehaviour
     private void Update()
     {
         UpdateDestination();
-        UpdateSlotAssignments();
         UpdateCohesion();
         UpdateFormationRotation();
     }
@@ -237,6 +239,9 @@ public class FormationController : MonoBehaviour
 
     private void UpdateFormationRotation()
     {
+        if (_aiPath.reachedDestination || _aiPath.reachedEndOfPath)
+            return;
+
         Vector3 direction = _aiPath.steeringTarget - transform.position;
         direction.y = 0f;
 
@@ -250,6 +255,33 @@ public class FormationController : MonoBehaviour
             targetRotation,
             _rotationSpeed * Time.deltaTime
         );
+
+        UpdateRotationSlotAssignments();
+    }
+
+    private void UpdateRotationSlotAssignments()
+    {
+        if (!_hasAssignedSlots)
+            return;
+
+        _reassignmentTimer += Time.deltaTime;
+
+        if (_reassignmentTimer < _reassignmentInterval)
+            return;
+
+        _reassignmentTimer = 0f;
+
+        float rotationDifference = Quaternion.Angle(
+            _lastAssignmentRotation,
+            transform.rotation
+        );
+
+        if (rotationDifference < _rotationReassignmentAngle)
+            return;
+
+        _lastAssignmentRotation = transform.rotation;
+
+        ReassignSlots(false);
     }
 
     #endregion
@@ -263,18 +295,8 @@ public class FormationController : MonoBehaviour
         _hasAssignedSlots = false;
 
         ReassignSlots(true);
-    }
 
-    private void UpdateSlotAssignments()
-    {
-        _reassignmentTimer += Time.deltaTime;
-
-        if (_reassignmentTimer < _reassignmentInterval)
-            return;
-
-        _reassignmentTimer = 0f;
-
-        ReassignSlots(false);
+        _lastAssignmentRotation = transform.rotation;
     }
 
     private void ReassignSlots(bool force)
@@ -290,8 +312,7 @@ public class FormationController : MonoBehaviour
 
         for (int agentIndex = 0; agentIndex < count; agentIndex++)
         {
-            Vector3 agentPosition =
-                _agents[agentIndex].transform.position;
+            Vector3 agentPosition = _agents[agentIndex].transform.position;
 
             for (int slotIndex = 0; slotIndex < count; slotIndex++)
             {
@@ -308,11 +329,21 @@ public class FormationController : MonoBehaviour
 
         float currentCost = 0f;
 
-        if (_hasAssignedSlots)
+        bool validCurrentAssignment = _hasAssignedSlots;
+
+        if (validCurrentAssignment)
         {
             for (int i = 0; i < count; i++)
             {
-                currentCost += costs[i, _agents[i].SlotIndex];
+                int slotIndex = _agents[i].SlotIndex;
+
+                if (slotIndex < 0 || slotIndex >= count)
+                {
+                    validCurrentAssignment = false;
+                    break;
+                }
+
+                currentCost += costs[i, slotIndex];
             }
         }
 
@@ -323,7 +354,7 @@ public class FormationController : MonoBehaviour
             optimalCost += costs[i, optimalAssignment[i]];
         }
 
-        if (!force && _hasAssignedSlots)
+        if (!force && validCurrentAssignment)
         {
             float improvement = currentCost - optimalCost;
 

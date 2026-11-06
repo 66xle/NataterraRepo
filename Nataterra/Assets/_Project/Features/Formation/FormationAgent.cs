@@ -48,29 +48,8 @@ public class FormationAgent : MonoBehaviour
     {
         if (_formation == null || _slotTarget == null)
             return;
-
-        Vector3 formationDirection =
-            _formation.Destination - _formation.Position;
-
-        Vector3 agentDirection =
-            _formation.Position - transform.position;
-
-        formationDirection.y = 0f;
-        agentDirection.y = 0f;
-
-        if (formationDirection.sqrMagnitude < 0.01f)
-            return;
-
-        float dot = Vector3.Dot(
-            formationDirection.normalized,
-            agentDirection.normalized
-        );
-
-        if (dot > 0f)
-        {
-            _slotTarget.position =
-                _formation.GetAgentTargetPosition(this);
-        }
+        
+        _slotTarget.position = _formation.GetAgentTargetPosition(this);
     }
 
     public void SetFormation(
