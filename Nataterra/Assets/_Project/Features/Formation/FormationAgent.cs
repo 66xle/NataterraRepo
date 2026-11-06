@@ -4,10 +4,8 @@ using Pathfinding;
 
 public class FormationAgent : MonoBehaviour
 {
-
-    FormationController _formation;
-    AIDestinationSetter _destinationSetter;
-
+    private FormationController _formation;
+    private AIDestinationSetter _destinationSetter;
     private AIPath _aiPath;
 
     private int _slotIndex;
@@ -60,14 +58,13 @@ public class FormationAgent : MonoBehaviour
         formationDirection.y = 0f;
         agentDirection.y = 0f;
 
-        
+        if (formationDirection.sqrMagnitude < 0.01f)
+            return;
 
         float dot = Vector3.Dot(
             formationDirection.normalized,
             agentDirection.normalized
         );
-
-        Debug.Log(dot);
 
         if (dot > 0f)
         {

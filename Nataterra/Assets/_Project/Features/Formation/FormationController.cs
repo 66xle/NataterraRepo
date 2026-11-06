@@ -47,13 +47,17 @@ public class FormationController : MonoBehaviour
 
     private float _currentCohesion = 1f;
     private float _reassignmentTimer;
-
     private bool _hasAssignedSlots;
+
+    // Temp Testing
+    private Vector3 _lastDestination;
+    private bool _hasPreviousDestination;
 
     private AIPath _aiPath;
     private AIDestinationSetter _destinationSetter;
-
     private List<FormationAgent> _agents = new();
+
+    
 
     public Vector3 Destination => _aiPath.destination;
     public float Cohesion => _currentCohesion;
@@ -67,7 +71,10 @@ public class FormationController : MonoBehaviour
     {
         _aiPath = GetComponent<AIPath>();
         _destinationSetter = GetComponent<AIDestinationSetter>();
-        _agents = transform.parent.GetComponentsInChildren<FormationAgent>().ToList();
+
+        _agents = transform.parent
+            .GetComponentsInChildren<FormationAgent>()
+            .ToList();
 
         ReachablePathUtility.Configure(_aiPath);
 
@@ -80,10 +87,34 @@ public class FormationController : MonoBehaviour
 
     private void Update()
     {
+        UpdateDestination();
         UpdateSlotAssignments();
         UpdateCohesion();
         UpdateFormationRotation();
     }
+
+    private void UpdateDestination()
+    {
+        if (_aiPath == null)
+            return;
+
+        Vector3 currentDestination = _aiPath.destination;
+
+        if (!_hasPreviousDestination)
+        {
+            _lastDestination = currentDestination;
+            _hasPreviousDestination = true;
+            return;
+        }
+
+        if (Vector3.Distance(_lastDestination, currentDestination) < 0.1f)
+            return;
+
+        _lastDestination = currentDestination;
+
+        TeleportToFurthestAgent(currentDestination);
+    }
+
 
     #region Cohesion
 
@@ -152,7 +183,6 @@ public class FormationController : MonoBehaviour
         return GetSlotPosition(agent.SlotIndex);
     }
 
-
     #region Movement
 
     public void SetDestination(Vector3 destination)
@@ -164,6 +194,49 @@ public class FormationController : MonoBehaviour
             _destinationSetter.target = null;
 
         _aiPath.destination = destination;
+
+        TeleportToFurthestAgent(destination);
+    }
+
+    private void TeleportToFurthestAgent(Vector3 destination)
+    {
+        if (_agents.Count == 0)
+            return;
+
+        Vector3 direction = destination - transform.position;
+        direction.y = 0f;
+
+        if (direction.sqrMagnitude < 0.01f)
+            return;
+
+        direction.Normalize();
+
+        FormationAgent furthestAgent = null;
+        float furthestDistance = 0f;
+
+        foreach (FormationAgent agent in _agents)
+        {
+            if (agent == null)
+                continue;
+
+            Vector3 offset = agent.transform.position - transform.position;
+            offset.y = 0f;
+
+            float distance = Vector3.Dot(offset, direction);
+
+            if (distance > furthestDistance)
+            {
+                furthestDistance = distance;
+                furthestAgent = agent;
+            }
+        }
+
+        if (furthestAgent == null)
+            return;
+
+        Vector3 teleportPosition = furthestAgent.transform.position;
+
+        _aiPath.Teleport(teleportPosition);
     }
 
     private void UpdateFormationRotation()
