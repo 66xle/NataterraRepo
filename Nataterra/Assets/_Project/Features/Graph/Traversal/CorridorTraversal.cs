@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Pathfinding;
+using UnityEngine;
 
 public class CorridorTraversal : ITraversalProvider
 {
@@ -26,5 +27,37 @@ public class CorridorTraversal : ITraversalProvider
 
         ulong totalCost = (ulong)baseCost + penalty;
         return totalCost > uint.MaxValue ? uint.MaxValue : (uint)totalCost;
+    }
+
+    public bool IsNodeAllowed(GraphNode node, int enabledTags)
+    {
+        return node != null &&
+               node.Walkable &&
+               _allowedNodes.Contains(node) &&
+               (enabledTags >> (int)node.Tag & 1) != 0;
+    }
+
+    public bool TryGetClosestAllowedNode(Vector3 position, int enabledTags, float maxDistance, out GraphNode closestNode)
+    {
+        closestNode = null;
+
+        float closestDistanceSqr = maxDistance * maxDistance;
+
+        foreach (GraphNode node in _allowedNodes)
+        {
+            if (!IsNodeAllowed(node, enabledTags))
+                continue;
+
+            Vector3 nodePosition = (Vector3)node.position;
+            float distanceSqr = (nodePosition - position).sqrMagnitude;
+
+            if (distanceSqr > closestDistanceSqr)
+                continue;
+
+            closestDistanceSqr = distanceSqr;
+            closestNode = node;
+        }
+
+        return closestNode != null;
     }
 }

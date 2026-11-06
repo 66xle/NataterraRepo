@@ -1,0 +1,21 @@
+{
+    "name": "Traversal",
+    "rootNamespace": "",
+    "references": [
+        "GUID:efa45043feb7e4147a305b73b5cea642",
+        "GUID:865575785c1524f888e47306de0c1246",
+        "GUID:6babdba9f8b742f40904649736008000",
+        "GUID:565e6fc7ece889b4cbd0e4b5c57bdc6a",
+        "GUID:88be65f96b86746888c927a5c8ff3534",
+        "GUID:5fd453cd0d182422093c4a764fd5eadb"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

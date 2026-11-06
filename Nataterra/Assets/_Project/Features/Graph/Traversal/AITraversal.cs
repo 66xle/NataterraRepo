@@ -2,6 +2,7 @@ using Alchemy.Inspector;
 using DrawXXL;
 using Pathfinding;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 
@@ -19,7 +20,9 @@ public class AITraversal : MonoBehaviour
     [SerializeField] private float NodeSize = 0.3f;
 
     [Header("AI")]
-    [SerializeField] List<Seeker> Seekers;
+    [SerializeField] Transform Formation;
+
+    private List<Seeker> _seekers;
 
     private CorridorTraversal _provider;
 
@@ -31,17 +34,22 @@ public class AITraversal : MonoBehaviour
         if (!EnableCorridor)
             return;
 
+        _seekers = Formation.GetComponentsInChildren<Seeker>().ToList();
+
         Initialize();
 
-        foreach (Seeker seeker in Seekers)
+        foreach (Seeker seeker in _seekers)
         {
             seeker.preProcessPath += OnPreProcessPath;
+
+            CorridorPositionConstraint constraint = seeker.GetComponent<CorridorPositionConstraint>();
+            constraint.Initialize(_provider);
         }
     }
 
     private void OnDestroy()
     {
-        foreach (Seeker seeker in Seekers)
+        foreach (Seeker seeker in _seekers)
         {
             seeker.preProcessPath -= OnPreProcessPath;
         }
@@ -56,7 +64,7 @@ public class AITraversal : MonoBehaviour
 
     public void Initialize()
     {
-        GridGraph graph = AstarPath.active.data.gridGraph;
+        GridGraph graph = AstarPath.active.data.gridGraph; 
         _allowedNodes = _allowedNodes = CorridorUtility.GetAllowedNodes(graph, CorridorScene);
 
         _edgePenalties = CorridorUtility.CalculateEdgePenalties(graph, _allowedNodes, PenaltyWidth, MaxPenalty);

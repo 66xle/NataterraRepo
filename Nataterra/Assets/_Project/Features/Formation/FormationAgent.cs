@@ -4,10 +4,8 @@ using Pathfinding;
 
 public class FormationAgent : MonoBehaviour
 {
-    [Header("References")]
-    [SerializeField] private FormationController _formation;
-    [SerializeField] private AIDestinationSetter _destinationSetter;
-
+    FormationController _formation;
+    AIDestinationSetter _destinationSetter;
 
     private AIPath _aiPath;
 
@@ -19,12 +17,27 @@ public class FormationAgent : MonoBehaviour
     private void Awake()
     {
         _aiPath = GetComponent<AIPath>();
-        _aiPath.maxSpeed = _formation.AgentSpeed;
+        _destinationSetter = GetComponent<AIDestinationSetter>();
+        _formation = transform.parent.GetComponentInChildren<FormationController>();
 
-        GameObject target = new GameObject($"{name}_FormationTarget");
+        ReachablePathUtility.Configure(_aiPath);
+
+        GameObject target = new GameObject(
+            $"{name}_FormationTarget"
+        );
+
         _slotTarget = target.transform;
 
-        _destinationSetter.target = _slotTarget;
+        if (_destinationSetter != null)
+            _destinationSetter.target = _slotTarget;
+    }
+
+    private void Update()
+    {
+        if (_formation == null || _aiPath == null)
+            return;
+
+        _aiPath.maxSpeed = _formation.AgentSpeed;
     }
 
     private void LateUpdate()
@@ -34,13 +47,16 @@ public class FormationAgent : MonoBehaviour
 
     private void UpdateSlotPosition()
     {
-        if (_formation == null)
+        if (_formation == null || _slotTarget == null)
             return;
 
         _slotTarget.position = _formation.GetAgentTargetPosition(this);
     }
 
-    public void SetFormation(FormationController formation, int slotIndex)
+    public void SetFormation(
+        FormationController formation,
+        int slotIndex
+    )
     {
         _formation = formation;
         _slotIndex = slotIndex;

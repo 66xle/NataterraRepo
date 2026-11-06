@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using Pathfinding;
+using System.Linq;
 
 public enum FormationType
 {
@@ -12,40 +13,14 @@ public enum FormationType
     Circle
 }
 
-
 public class FormationController : MonoBehaviour
 {
-    private struct AgentPosition
-    {
-        public FormationAgent Agent;
-        public Vector3 LocalPosition;
-
-        public AgentPosition(FormationAgent agent, Vector3 localPosition)
-        {
-            Agent = agent;
-            LocalPosition = localPosition;
-        }
-    }
-
     [Header("Movement")]
-    [SerializeField] private AIPath _aiPath;
-    [SerializeField] private AIDestinationSetter _destinationSetter;
     [SerializeField] private float _formationSpeed = 5f;
     [SerializeField] private float _agentSpeed = 5f;
 
-    [Header("Separation")]
-    [SerializeField] private float _separationRadius = 2f;
-    [SerializeField] private float _separationStrength = 1f;
-
-    [Header("Agents")]
-    [SerializeField] private List<FormationAgent> _agents = new();
-
     [Header("Formation")]
     [SerializeField] private FormationType _formationType = FormationType.Grid;
-
-    [Header("Spacing")]
-    [SerializeField] private float _horizontalSpacing = 2f;
-    [SerializeField] private float _depthSpacing = 2f;
 
     [Header("Grid Settings")]
     [SerializeField] private int _gridColumns = 3;
@@ -56,33 +31,60 @@ public class FormationController : MonoBehaviour
     [Header("Rotation")]
     [SerializeField] private float _rotationSpeed = 8f;
 
+    [Header("Spacing")]
+    [SerializeField] private float _horizontalSpacing = 2f;
+    [SerializeField] private float _depthSpacing = 2f;
+
     [Header("Cohesion")]
     [SerializeField] private float _cohesionDistance = 1.5f;
     [SerializeField] private float _cohesionResponse = 2f;
-    [SerializeField, Range(0f, 1f)] private float _minimumCohesionSpeed = 0.3f;
+    [SerializeField, Range(0f, 1f)]
+    private float _minimumCohesionSpeed = 0.3f;
+
+    [Header("Slot Assignment")]
+    [SerializeField] private float _reassignmentInterval = 0.5f;
+    [SerializeField] private float _reassignmentThreshold = 0.5f;
 
     private float _currentCohesion = 1f;
+    private float _reassignmentTimer;
+
+    private bool _hasAssignedSlots;
+
+    private AIPath _aiPath;
+    private AIDestinationSetter _destinationSetter;
+
+    private List<FormationAgent> _agents = new();
 
     public float Cohesion => _currentCohesion;
-
     public float AgentSpeed => _agentSpeed;
+
     public Vector3 Position => transform.position;
     public Quaternion Rotation => transform.rotation;
     public int AgentCount => _agents.Count;
 
     private void Awake()
     {
+        _aiPath = GetComponent<AIPath>();
+        _destinationSetter = GetComponent<AIDestinationSetter>();
+        _agents = transform.parent.GetComponentsInChildren<FormationAgent>().ToList();
+
+        ReachablePathUtility.Configure(_aiPath);
+
         AssignAgents();
 
         _currentCohesion = CalculateCohesion();
-        _aiPath.maxSpeed = _formationSpeed * _currentCohesion;
+
+        UpdateFormationSpeed();
     }
 
     private void Update()
     {
+        UpdateSlotAssignments();
         UpdateCohesion();
         UpdateFormationRotation();
     }
+
+    #region Cohesion
 
     private void UpdateCohesion()
     {
@@ -94,13 +96,19 @@ public class FormationController : MonoBehaviour
             _cohesionResponse * Time.deltaTime
         );
 
+        UpdateFormationSpeed();
+    }
+
+    private void UpdateFormationSpeed()
+    {
         float speedMultiplier = Mathf.Lerp(
             _minimumCohesionSpeed,
             1f,
             _currentCohesion
         );
 
-        _aiPath.maxSpeed = _formationSpeed * speedMultiplier;
+        if (_aiPath != null)
+            _aiPath.maxSpeed = _formationSpeed * speedMultiplier;
     }
 
     private float CalculateCohesion()
@@ -111,7 +119,8 @@ public class FormationController : MonoBehaviour
         int agentsInFormation = 0;
         int validAgents = 0;
 
-        float cohesionDistanceSqr = _cohesionDistance * _cohesionDistance;
+        float cohesionDistanceSqr =
+            _cohesionDistance * _cohesionDistance;
 
         foreach (FormationAgent agent in _agents)
         {
@@ -126,9 +135,7 @@ public class FormationController : MonoBehaviour
             offset.y = 0f;
 
             if (offset.sqrMagnitude <= cohesionDistanceSqr)
-            {
                 agentsInFormation++;
-            }
         }
 
         if (validAgents == 0)
@@ -137,156 +144,150 @@ public class FormationController : MonoBehaviour
         return (float)agentsInFormation / validAgents;
     }
 
-    public Vector3 GetSeparationOffset(FormationAgent agent)
-    {
-        Vector3 separation = Vector3.zero;
-
-        foreach (FormationAgent other in _agents)
-        {
-            if (other == null || other == agent)
-                continue;
-
-            Vector3 direction = agent.transform.position - other.transform.position;
-            direction.y = 0f;
-
-            float distanceSqr = direction.sqrMagnitude;
-            float radiusSqr = _separationRadius * _separationRadius;
-
-            if (distanceSqr >= radiusSqr)
-                continue;
-
-            float distance = Mathf.Sqrt(distanceSqr);
-
-            if (distance < 0.001f)
-            {
-                float angle = agent.SlotIndex * 137.5f;
-                direction = Quaternion.Euler(0f, angle, 0f) * Vector3.forward;
-            }
-            else
-            {
-                direction /= distance;
-            }
-
-            float strength = 1f - distance / _separationRadius;
-
-            separation += direction * strength;
-        }
-
-        separation = Vector3.ClampMagnitude(separation, 1f);
-
-        return separation * _separationStrength;
-    }
+    #endregion
 
     public Vector3 GetAgentTargetPosition(FormationAgent agent)
     {
-        Vector3 slotPosition = GetSlotPosition(agent.SlotIndex);
-        Vector3 separationOffset = GetSeparationOffset(agent);
-
-        return slotPosition + separationOffset;
+        return GetSlotPosition(agent.SlotIndex);
     }
 
+
+    #region Movement
 
     public void SetDestination(Vector3 destination)
     {
-        _destinationSetter.target = null;
+        if (_aiPath == null)
+            return;
+
+        if (_destinationSetter != null)
+            _destinationSetter.target = null;
+
         _aiPath.destination = destination;
     }
+
+    private void UpdateFormationRotation()
+    {
+        if (_aiPath == null)
+            return;
+
+        Vector3 direction = _aiPath.velocity;
+        direction.y = 0f;
+
+        if (direction.sqrMagnitude < 0.01f)
+            return;
+
+        Quaternion targetRotation = Quaternion.LookRotation(
+            direction.normalized,
+            Vector3.up
+        );
+
+        transform.rotation = Quaternion.Slerp(
+            transform.rotation,
+            targetRotation,
+            _rotationSpeed * Time.deltaTime
+        );
+    }
+
+    #endregion
+
+    #region Agent Assignment
 
     public void AssignAgents()
     {
         _agents.RemoveAll(agent => agent == null);
 
-        List<AgentPosition> sortedAgents = new List<AgentPosition>();
+        _hasAssignedSlots = false;
 
-        foreach (FormationAgent agent in _agents)
-        {
-            Vector3 localPosition = transform.InverseTransformPoint(agent.transform.position);
+        ReassignSlots(true);
+    }
 
-            sortedAgents.Add(new AgentPosition(agent, localPosition));
-        }
+    private void UpdateSlotAssignments()
+    {
+        _reassignmentTimer += Time.deltaTime;
 
-        if (_formationType == FormationType.Circle)
-        {
-            AssignCircleSlots(sortedAgents);
+        if (_reassignmentTimer < _reassignmentInterval)
             return;
-        }
 
-        // Sort agents from front to back.
-        sortedAgents.Sort((a, b) =>
+        _reassignmentTimer = 0f;
+
+        ReassignSlots(false);
+    }
+
+    private void ReassignSlots(bool force)
+    {
+        _agents.RemoveAll(agent => agent == null);
+
+        int count = _agents.Count;
+
+        if (count == 0)
+            return;
+
+        float[,] costs = new float[count, count];
+
+        for (int agentIndex = 0; agentIndex < count; agentIndex++)
         {
-            return b.LocalPosition.z.CompareTo(a.LocalPosition.z);
-        });
+            Vector3 agentPosition =
+                _agents[agentIndex].transform.position;
 
-        int currentIndex = 0;
-        int row = 0;
-
-        while (currentIndex < sortedAgents.Count)
-        {
-            int rowCapacity = GetRowCapacity(row, sortedAgents.Count);
-
-            int agentsInRow = Mathf.Min(rowCapacity, sortedAgents.Count - currentIndex);
-
-            List<AgentPosition> currentRow = sortedAgents.GetRange(currentIndex, agentsInRow);
-
-            // Sort agents from left to right.
-            currentRow.Sort((a, b) =>
+            for (int slotIndex = 0; slotIndex < count; slotIndex++)
             {
-                return a.LocalPosition.x.CompareTo(b.LocalPosition.x);
-            });
+                Vector3 slotPosition = GetSlotPosition(slotIndex);
 
-            // Assign slots.
-            for (int i = 0; i < currentRow.Count; i++)
-            {
-                currentRow[i].Agent.SetFormation(this, currentIndex + i);
+                costs[agentIndex, slotIndex] = Vector3.Distance(
+                    agentPosition,
+                    slotPosition
+                );
             }
-
-            currentIndex += agentsInRow;
-            row++;
         }
-    }
 
-    private int GetRowCapacity(int row, int agentCount)
-    {
-        switch (_formationType)
+        int[] optimalAssignment = HungarianAlgorithm.Solve(costs);
+
+        float currentCost = 0f;
+
+        if (_hasAssignedSlots)
         {
-            case FormationType.Line:
-                return agentCount;
-
-            case FormationType.Column:
-                return 1;
-
-            case FormationType.Grid:
-                return Mathf.Max(1, _gridColumns);
-
-            case FormationType.Wedge:
-                return row + 1;
-
-            default:
-                return agentCount;
+            for (int i = 0; i < count; i++)
+            {
+                currentCost += costs[i, _agents[i].SlotIndex];
+            }
         }
-    }
 
-    private void AssignCircleSlots(List<AgentPosition> agents)
-    {
-        agents.Sort((a, b) =>
+        float optimalCost = 0f;
+
+        for (int i = 0; i < count; i++)
         {
-            float angleA = Mathf.Atan2(a.LocalPosition.x, a.LocalPosition.z);
-            float angleB = Mathf.Atan2(b.LocalPosition.x, b.LocalPosition.z);
-
-            return angleA.CompareTo(angleB);
-        });
-
-        for (int i = 0; i < agents.Count; i++)
-        {
-            agents[i].Agent.SetFormation(this, i);
+            optimalCost += costs[i, optimalAssignment[i]];
         }
+
+        if (!force && _hasAssignedSlots)
+        {
+            float improvement = currentCost - optimalCost;
+
+            if (improvement <= _reassignmentThreshold)
+                return;
+        }
+
+        for (int i = 0; i < count; i++)
+        {
+            _agents[i].SetFormation(
+                this,
+                optimalAssignment[i]
+            );
+        }
+
+        _hasAssignedSlots = true;
     }
 
     public void SetFormationType(FormationType formationType)
     {
         _formationType = formationType;
+
         AssignAgents();
     }
+
+    #endregion
+
+    #region Slot Positions
 
     public Vector3 GetSlotPosition(int slotIndex)
     {
@@ -308,14 +309,20 @@ public class FormationController : MonoBehaviour
 
     private Vector3 GetLinePosition(int index)
     {
-        float x = (index - (_agents.Count - 1) * 0.5f) * _horizontalSpacing;
+        float x = (
+            index - (_agents.Count - 1) * 0.5f
+        ) * _horizontalSpacing;
 
         return new Vector3(x, 0f, 0f);
     }
 
     private Vector3 GetColumnPosition(int index)
     {
-        return new Vector3(0f, 0f, -index * _depthSpacing);
+        return new Vector3(
+            0f,
+            0f,
+            -index * _depthSpacing
+        );
     }
 
     private Vector3 GetGridPosition(int index)
@@ -325,9 +332,15 @@ public class FormationController : MonoBehaviour
         int row = index / columns;
         int column = index % columns;
 
-        int agentsInRow = Mathf.Min(columns, _agents.Count - row * columns);
+        int agentsInRow = Mathf.Min(
+            columns,
+            _agents.Count - row * columns
+        );
 
-        float x = (column - (agentsInRow - 1) * 0.5f) * _horizontalSpacing;
+        float x = (
+            column - (agentsInRow - 1) * 0.5f
+        ) * _horizontalSpacing;
+
         float z = -row * _depthSpacing;
 
         return new Vector3(x, 0f, z);
@@ -346,7 +359,10 @@ public class FormationController : MonoBehaviour
 
         int agentsInRow = row + 1;
 
-        float x = (remainingIndex - (agentsInRow - 1) * 0.5f) * _horizontalSpacing;
+        float x = (
+            remainingIndex - (agentsInRow - 1) * 0.5f
+        ) * _horizontalSpacing;
+
         float z = -row * _depthSpacing;
 
         return new Vector3(x, 0f, z);
@@ -354,7 +370,12 @@ public class FormationController : MonoBehaviour
 
     private Vector3 GetCirclePosition(int index)
     {
-        float angle = (2f * Mathf.PI * index) / _agents.Count;
+        if (_agents.Count == 0)
+            return Vector3.zero;
+
+        float angle = (
+            2f * Mathf.PI * index
+        ) / _agents.Count;
 
         float x = Mathf.Sin(angle) * _circleRadius;
         float z = Mathf.Cos(angle) * _circleRadius;
@@ -362,20 +383,105 @@ public class FormationController : MonoBehaviour
         return new Vector3(x, 0f, z);
     }
 
-    private void UpdateFormationRotation()
+    #endregion
+}
+
+public static class HungarianAlgorithm
+{
+    public static int[] Solve(float[,] costs)
     {
-        Vector3 direction = _aiPath.velocity;
-        direction.y = 0f;
+        int count = costs.GetLength(0);
 
-        if (direction.sqrMagnitude < 0.01f)
-            return;
+        if (count != costs.GetLength(1))
+        {
+            throw new System.ArgumentException(
+                "Cost matrix must be square."
+            );
+        }
 
-        Quaternion targetRotation = Quaternion.LookRotation(direction.normalized, Vector3.up);
+        float[] u = new float[count + 1];
+        float[] v = new float[count + 1];
 
-        transform.rotation = Quaternion.Slerp(
-            transform.rotation,
-            targetRotation,
-            _rotationSpeed * Time.deltaTime
-        );
+        int[] p = new int[count + 1];
+        int[] way = new int[count + 1];
+
+        for (int i = 1; i <= count; i++)
+        {
+            p[0] = i;
+
+            int j0 = 0;
+
+            float[] minValues = new float[count + 1];
+            bool[] used = new bool[count + 1];
+
+            for (int j = 0; j <= count; j++)
+                minValues[j] = float.PositiveInfinity;
+
+            do
+            {
+                used[j0] = true;
+
+                int i0 = p[j0];
+                float delta = float.PositiveInfinity;
+
+                int j1 = 0;
+
+                for (int j = 1; j <= count; j++)
+                {
+                    if (used[j])
+                        continue;
+
+                    float current =
+                        costs[i0 - 1, j - 1] - u[i0] - v[j];
+
+                    if (current < minValues[j])
+                    {
+                        minValues[j] = current;
+                        way[j] = j0;
+                    }
+
+                    if (minValues[j] < delta)
+                    {
+                        delta = minValues[j];
+                        j1 = j;
+                    }
+                }
+
+                for (int j = 0; j <= count; j++)
+                {
+                    if (used[j])
+                    {
+                        u[p[j]] += delta;
+                        v[j] -= delta;
+                    }
+                    else
+                    {
+                        minValues[j] -= delta;
+                    }
+                }
+
+                j0 = j1;
+
+            } while (p[j0] != 0);
+
+            do
+            {
+                int j1 = way[j0];
+
+                p[j0] = p[j1];
+
+                j0 = j1;
+
+            } while (j0 != 0);
+        }
+
+        int[] assignment = new int[count];
+
+        for (int j = 1; j <= count; j++)
+        {
+            assignment[p[j] - 1] = j - 1;
+        }
+
+        return assignment;
     }
 }
