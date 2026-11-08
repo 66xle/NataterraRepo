@@ -1,11 +1,5 @@
 using PurrNet;
-using System;
 using System.Collections.Generic;
-using System.Windows.Input;
-using TGS;
-using Unity.VisualScripting;
-using UnityEngine;
-using static System.Collections.Specialized.BitVector32;
 
 public class ServerMap
 {
@@ -20,6 +14,7 @@ public class ServerMap
         _gs = GS;
 
         _map.OnVictoryComplete += PlayerVictory;
+        _map.OnMoveUnit += BaseCaptured;
 
         _commandProcessor.Register<AC_UnitInitialSpawnCommand>(new AH_UnitHandler(_gs, _map));
         _commandProcessor.Register<AC_UnitMoveCommand>(new AH_UnitHandler(_gs, _map));
@@ -41,11 +36,40 @@ public class ServerMap
         _gs.SetStateChanges(_map.GetStateChanges());
 
         _map.OnBattleComplete?.Invoke(winner, _map);
+
+        BaseCaptured(_map.CurrentPlayerTurn, cellIndex);
     }
 
     void PlayerVictory(VictoryCondition victory)
     {
         _gs.PlayerVictoryToAll(victory);
+    }
+
+    void BaseCaptured(PlayerID activePlayer, int cellIndex, ServerMapWrapper map = null)
+    {
+        Base baseCaptured = _map.GetBaseFromCellIndex(cellIndex);
+        if (baseCaptured == Base.None)
+            return;
+
+        if (_map.IsInCombatState(cellIndex))
+            return;
+
+        PlayerID? removePlayer = _map.GetPlayerID(baseCaptured);
+        if (removePlayer == null)
+            return;
+
+        _map.RemovePlayerFromQueue(removePlayer.Value);
+
+        if (_map.PlayersAlive > 1)
+        {
+            // Remove all players units
+            
+            // End player turn if current player
+
+            return;
+        }
+        
+        _map.OnLastPlayerStanding?.Invoke(_map.CurrentPlayerTurn, _map);
     }
 
     public PlayerID? GetPlayerID(Base faction)

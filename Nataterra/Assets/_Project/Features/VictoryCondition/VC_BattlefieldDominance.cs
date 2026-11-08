@@ -19,7 +19,7 @@ public class VC_BattlefieldDominance : VictoryCondition
 
     void BattleComplete(PlayerID winner, ServerMapWrapper map)
     {
-        CurrentWins = Mathf.Clamp(CurrentWins++, 0, NeededWins);
+        CurrentWins = Mathf.Clamp(CurrentWins + 1, 0, NeededWins);
 
         if (CurrentWins >= NeededWins)
         {

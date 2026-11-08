@@ -8,7 +8,7 @@ public class VC_LastFactionStanding : VictoryCondition
     {
         Init(data);
 
-        map.OnPlayerEliminated += LastFactionStanding;
+        map.OnLastPlayerStanding += LastFactionStanding;
     }
 
     void LastFactionStanding(PlayerID playerID, ServerMapWrapper map)

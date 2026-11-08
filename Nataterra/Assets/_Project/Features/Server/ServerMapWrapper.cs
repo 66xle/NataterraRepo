@@ -42,12 +42,13 @@ public class ServerMapWrapper
     public Dictionary<UnitType, UnitData> DictOfUnits { get { return _dictOfUnits; } }
     public Dictionary<Base, FactionSettings> FactionSettings { get { return _factionSettings; } }
     public PlayerID CurrentPlayerTurn { get { return _playerTurnQueue[0]; } }
+    public int PlayersAlive { get { return _playerTurnQueue.Count; } }
 
-    public Action<PlayerID, ServerMapWrapper> OnMoveUnit;
-    public Action<PlayerID, ServerMapWrapper> OnPlayerEliminated;
+    public Action<PlayerID, int, ServerMapWrapper> OnMoveUnit;
     public Action<PlayerID, ServerMapWrapper> OnBattleComplete;
 
     public Action<VictoryCondition> OnVictoryComplete;
+    public Action<PlayerID, ServerMapWrapper> OnLastPlayerStanding;
 
 
     public ServerMapWrapper(List<HexCellState> state, List<Cell> cells, int[] basesPlaced, List<FactionData> factionData, Dictionary<UnitType, UnitData> dictOfUnits)
@@ -445,6 +446,11 @@ public class ServerMapWrapper
         return isInCombat;
     }
 
+    public bool IsInCombatState(int cellIndex)
+    {
+        return _state[cellIndex].IsInCombat;
+    }
+
     #endregion
 
 
@@ -453,6 +459,18 @@ public class ServerMapWrapper
     {
         return _basesPlaced[(int)faction];
     }
+
+    public Base GetBaseFromCellIndex(int cellIndex)
+    {
+        for (int i = 0; i < _basesPlaced.Length; i++)
+        {
+            if (cellIndex == _basesPlaced[i])
+                return (Base)i;
+        }
+
+        return Base.None;
+    }
+
 
     private Base GetUnitFaction(UnitType type)
     {
@@ -505,6 +523,11 @@ public class ServerMapWrapper
         PlayerID oldPlayer = _playerTurnQueue[0];
         _playerTurnQueue.RemoveAt(0);
         _playerTurnQueue.Add(oldPlayer);
+    }
+
+    public void RemovePlayerFromQueue(PlayerID player)
+    {
+        _playerTurnQueue.Remove(player);
     }
 
 

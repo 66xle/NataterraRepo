@@ -231,9 +231,11 @@ public partial class UIManager : MonoBehaviour
     {
         CombatInfo.SetActive(true);
 
+        Faction1Button.onClick.RemoveAllListeners();
         Faction1Button.onClick.AddListener(() => BattleComplete(faction1, faction2, cellIndex));
         Faction1Text.text = faction1.ToString();
 
+        Faction2Button.onClick.RemoveAllListeners();
         Faction2Button.onClick.AddListener(() => BattleComplete(faction2, faction1, cellIndex));
         Faction2Text.text = faction2.ToString();
     }
