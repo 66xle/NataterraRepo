@@ -97,24 +97,20 @@ public static class CorridorUtility
         return penalties;
     }
 
-    public static HashSet<GraphNode> GetAllowedNodes(GridGraph graph, GraphUpdateScene scene)
+    public static HashSet<GraphNode> GetAllowedNodes(GridGraph graph, List<Vector3> points)
     {
         HashSet<GraphNode> allowedNodes = new();
 
-        if (scene == null || scene.points == null || scene.points.Length < 3)
+        if (points == null || points.Count < 3)
         {
-            Debug.LogError("Invalid GraphUpdateScene or insufficient polygon points.");
+            Debug.LogError("Insufficient points.");
             return allowedNodes;
         }
 
         List<Vector2> polygon = new();
 
-        foreach (Vector3 point in scene.points)
+        foreach (Vector3 point in points)
             polygon.Add(new Vector2(point.x, point.z));
-
-        // Match the GraphUpdateScene Convex setting.
-        if (scene.convex)
-            polygon = CalculateConvexHull(polygon);
 
         for (int z = 0; z < graph.depth; z++)
         {
@@ -125,13 +121,16 @@ public static class CorridorUtility
                 if (node == null)
                     continue;
 
-                Vector3 localPosition = scene.transform.InverseTransformPoint((Vector3)node.position);
-                Vector2 position = new Vector2(localPosition.x, localPosition.z);
+                // Convert A* Int3 position into Unity world coordinates.
+                Vector3 worldPosition = (Vector3)node.position;
+                Vector2 position = new Vector2(worldPosition.x, worldPosition.z);
 
                 if (IsPointInsidePolygon(position, polygon))
                     allowedNodes.Add(node);
             }
         }
+
+        Debug.Log($"Allowed nodes: {allowedNodes.Count}");
 
         return allowedNodes;
     }
@@ -162,53 +161,4 @@ public static class CorridorUtility
 
         return inside;
     }
-
-    private static List<Vector2> CalculateConvexHull(List<Vector2> points)
-    {
-        points.Sort((a, b) =>
-        {
-            int xComparison = a.x.CompareTo(b.x);
-            return xComparison != 0 ? xComparison : a.y.CompareTo(b.y);
-        });
-
-        if (points.Count <= 2)
-            return points;
-
-        float Cross(Vector2 o, Vector2 a, Vector2 b)
-        {
-            return (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
-        }
-
-        List<Vector2> hull = new();
-
-        foreach (Vector2 point in points)
-        {
-            while (hull.Count >= 2 &&
-                   Cross(hull[hull.Count - 2], hull[hull.Count - 1], point) <= 0)
-                hull.RemoveAt(hull.Count - 1);
-
-            hull.Add(point);
-        }
-
-        int lowerCount = hull.Count;
-
-        for (int i = points.Count - 2; i >= 0; i--)
-        {
-            Vector2 point = points[i];
-
-            while (hull.Count > lowerCount &&
-                   Cross(hull[hull.Count - 2], hull[hull.Count - 1], point) <= 0)
-                hull.RemoveAt(hull.Count - 1);
-
-            hull.Add(point);
-        }
-
-        hull.RemoveAt(hull.Count - 1);
-
-        return hull;
-    }
-
-
-
-    
 }

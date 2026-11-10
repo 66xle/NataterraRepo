@@ -1,10 +1,8 @@
-using UnityEngine;
 using Pathfinding;
+using UnityEngine;
 
 public class CorridorPositionConstraint : MonoBehaviour
 {
-    
-
     [Header("Constraint")]
     [SerializeField] private float _correctionRadius = 2f;
     [SerializeField] private float _checkInterval = 0.1f;
@@ -23,6 +21,20 @@ public class CorridorPositionConstraint : MonoBehaviour
         _traversal = traversal;
         _aiPath = GetComponent<AIPath>();
         _seeker = GetComponent<Seeker>();
+
+        _seeker.preProcessPath += OnPreProcessPath;
+    }
+
+    private void OnPreProcessPath(Path path)
+    {
+        if (_traversal != null)
+            path.traversalProvider = _traversal;
+    }
+
+    private void OnDestroy()
+    {
+        if (_traversal != null)
+            _seeker.preProcessPath -= OnPreProcessPath;
     }
 
     private void Update()
@@ -49,7 +61,6 @@ public class CorridorPositionConstraint : MonoBehaviour
 
     private void CheckPosition()
     {
-
         if (!_traversal.TryGetClosestAllowedNode(
                 transform.position,
                 _seeker.traversableTags,

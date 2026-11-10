@@ -1,3 +1,4 @@
+using Pathfinding;
 using PurrNet;
 using System.Collections.Generic;
 using System.IO;
@@ -8,7 +9,9 @@ using VisualPath;
 
 public class UnitSystem : NetworkBehaviour
 {
+    public AITraversal Traversal;
     GameplaySystem _gs;
+
 
     private void Awake()
     {
@@ -41,35 +44,60 @@ public class UnitSystem : NetworkBehaviour
         GameObject prefab = _gs.MSM.GetUnitPrefab(type);
 
         GameObject newUnit = Instantiate(prefab, spawnPosition, Quaternion.identity);
-        newUnit.GetComponent<FlockAgent>().SetPosition(spawnPosition);
+        //newUnit.GetComponent<FlockAgent>().SetPosition(spawnPosition);
 
         _gs.MSM.AddUnitObject(GUID, newUnit);
     }
 
-    [ObserversRpc]
-    public async void MoveUnit(List<string> GUIDs, List<VisualHex> listHexes, Vector3 start, Vector3 end)
-    {
-        List<Vector3> path = await _gs.PathSystem.GeneratePath(listHexes, start, end);
-        if (path == null) return;
+    //[ObserversRpc]
+    //public async void MoveUnit(List<string> GUIDs, List<VisualHex> listHexes, Vector3 start, Vector3 end)
+    //{
+    //    List<Vector3> path = await _gs.PathSystem.GeneratePath(listHexes, start, end);
+    //    if (path == null) return;
 
-        List<FlockAgent> agents = new();
+    //    List<FlockAgent> agents = new();
+
+    //    foreach (string guid in GUIDs)
+    //    {
+    //        GameObject moveUnit = _gs.MSM.GetUnitObject(guid);
+    //        FlockAgent agent = moveUnit.GetComponent<FlockAgent>();
+            
+    //        agents.Add(agent);
+    //    }
+
+    //    foreach (FlockAgent agent in agents)
+    //    {
+    //        agent.SetPath(new(path));
+    //        agent.SetNeighbours(agents);
+    //    }
+
+    //    FlockDebug.Instance.SetPath(new(path));
+    //    FlockDebug.Instance.SetAgents(agents);
+    //}
+
+    [ObserversRpc]
+    public void MoveUnit(List<string> GUIDs, List<Vector3> borderVertices, Vector3 destination)
+    {
+        List<Seeker> agents = new();
 
         foreach (string guid in GUIDs)
         {
             GameObject moveUnit = _gs.MSM.GetUnitObject(guid);
-            FlockAgent agent = moveUnit.GetComponent<FlockAgent>();
-            
+            Seeker agent = moveUnit.GetComponent<Seeker>();
+
             agents.Add(agent);
         }
 
-        foreach (FlockAgent agent in agents)
+        Traversal.Initialize(agents, borderVertices);
+
+        foreach (Seeker agent in agents)
         {
-            agent.SetPath(new(path));
-            agent.SetNeighbours(agents);
+            AIPath ai = agent.transform.GetComponent<AIPath>();
+            ai.destination = destination;
+            ai.SearchPath();
         }
 
-        FlockDebug.Instance.SetPath(new(path));
-        FlockDebug.Instance.SetAgents(agents);
+        Debug.Log("Move Unit");
     }
 
     [ObserversRpc]

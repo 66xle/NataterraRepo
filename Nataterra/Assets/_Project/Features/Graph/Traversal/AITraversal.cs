@@ -18,6 +18,7 @@ public class AITraversal : MonoBehaviour
     [SerializeField] private bool ShowDebug = true;
     [SerializeField] private bool ShowOutsideNodes;
     [SerializeField] private float NodeSize = 0.3f;
+    [SerializeField] private int MaxNodes = 100;
 
     [Header("AI")]
     [SerializeField] Transform Formation;
@@ -29,6 +30,8 @@ public class AITraversal : MonoBehaviour
     private HashSet<GraphNode> _allowedNodes;
     private Dictionary<GraphNode, uint> _edgePenalties;
 
+    private readonly List<(GraphNode node, Color color)> _debugNodes = new();
+
     private void Awake()
     {
         if (!EnableCorridor)
@@ -36,88 +39,107 @@ public class AITraversal : MonoBehaviour
 
         _seekers = Formation.GetComponentsInChildren<Seeker>().ToList();
 
-        Initialize();
-
-        foreach (Seeker seeker in _seekers)
+        List<Vector3> worldPoints = new();
+        foreach (Vector3 point in CorridorScene.points)
         {
-            seeker.preProcessPath += OnPreProcessPath;
-
-            CorridorPositionConstraint constraint = seeker.GetComponent<CorridorPositionConstraint>();
-            constraint.Initialize(_provider);
+            Vector3 worldPoint = CorridorScene.transform.InverseTransformPoint(point);
+            worldPoints.Add(worldPoint);
         }
+
+        Initialize(_seekers, worldPoints);
     }
 
-    private void OnDestroy()
-    {
-        foreach (Seeker seeker in _seekers)
-        {
-            seeker.preProcessPath -= OnPreProcessPath;
-        }
-    }
-
-    private void OnPreProcessPath(Path path)
-    {
-        if (_provider != null)
-            path.traversalProvider = _provider;
-    }
-
-
-    public void Initialize()
+    public void Initialize(List<Seeker> seekers, List<Vector3> points)
     {
         GridGraph graph = AstarPath.active.data.gridGraph; 
-        _allowedNodes = _allowedNodes = CorridorUtility.GetAllowedNodes(graph, CorridorScene);
+        _allowedNodes = _allowedNodes = CorridorUtility.GetAllowedNodes(graph, points);
 
         _edgePenalties = CorridorUtility.CalculateEdgePenalties(graph, _allowedNodes, PenaltyWidth, MaxPenalty);
         _provider = new CorridorTraversal(_allowedNodes, _edgePenalties);
 
         Debug.Log($"Corridor initialized: {_allowedNodes.Count} nodes, {_edgePenalties.Count} penalized nodes.");
+
+        foreach (Seeker seeker in seekers)
+        {
+            CorridorPositionConstraint constraint = seeker.GetComponent<CorridorPositionConstraint>();
+            constraint.Initialize(_provider);
+        }
     }
+
 
     private void OnDrawGizmos()
     {
         DrawBasics.usedUnityLineDrawingMethod = DrawBasics.UsedUnityLineDrawingMethod.gizmoLines;
 
-        if (!ShowDebug || AstarPath.active == null || _edgePenalties == null || _allowedNodes == null)
+        if (!ShowDebug || AstarPath.active == null || _edgePenalties == null || _allowedNodes == null || MaxNodes <= 0)
             return;
 
         GridGraph graph = AstarPath.active.data.gridGraph;
 
-        if (graph == null)
+        if (graph == null || _edgePenalties.Count == 0)
             return;
 
-        for (int z = 0; z < graph.depth; z++)
+        _debugNodes.Clear();
+
+        // Collect only nodes that should actually be drawn.
+        foreach (var entry in _edgePenalties)
         {
-            for (int x = 0; x < graph.width; x++)
+            GraphNode node = entry.Key;
+            uint penalty = entry.Value;
+
+            bool allowed = _allowedNodes.Contains(node);
+
+            Color color;
+
+            if (!allowed)
             {
-                GridNodeBase node = graph.GetNode(x, z);
-
-                if (node == null)
+                if (!ShowOutsideNodes)
                     continue;
 
-                Color color = Color.white;
-
-                bool allowed = _allowedNodes != null && _allowedNodes.Contains(node); 
-                if (!allowed)
-                {
-                    if (!ShowOutsideNodes) continue;
-
-                    color = Color.black;
-                }
-                else if (_edgePenalties != null && _edgePenalties.TryGetValue(node, out uint penalty))
-                {
-                    float intensity = MaxPenalty > 0 ? (float)penalty / MaxPenalty : 0f;
-
-                    color = Color.Lerp(Color.green, Color.red, intensity);
-                }
-
-                if (color == Color.white)
-                    continue;
-                
-
-                Vector3 position = (Vector3)node.position;
-                DrawShapes.Square(position, NodeSize, color, Quaternion.identity * Vector3.up);
-                
+                color = Color.black;
             }
+            else
+            {
+                float intensity = MaxPenalty > 0
+                    ? (float)penalty / MaxPenalty
+                    : 0f;
+
+                color = Color.Lerp(Color.green, Color.red, intensity);
+            }
+
+            if (color == Color.white)
+                continue;
+
+            _debugNodes.Add((node, color));
         }
+
+        int totalNodes = _debugNodes.Count;
+
+        if (totalNodes == 0)
+            return;
+
+        // Draw every node if under the limit.
+        if (totalNodes <= MaxNodes)
+        {
+            for (int i = 0; i < totalNodes; i++)
+                DrawDebugNode(_debugNodes[i]);
+
+            return;
+        }
+
+        // Evenly distribute MaxNodes across all drawable nodes.
+        float step = (float)(totalNodes - 1) / (MaxNodes - 1);
+
+        for (int i = 0; i < MaxNodes; i++)
+        {
+            int index = Mathf.RoundToInt(i * step);
+            DrawDebugNode(_debugNodes[index]);
+        }
+    }
+
+    private void DrawDebugNode((GraphNode node, Color color) entry)
+    {
+        Vector3 position = (Vector3)entry.node.position;
+        DrawShapes.Square(position, NodeSize, entry.color, Quaternion.identity * Vector3.up);
     }
 }

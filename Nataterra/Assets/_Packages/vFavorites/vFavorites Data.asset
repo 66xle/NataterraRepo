@@ -71,9 +71,45 @@ MonoBehaviour:
       isFolder: 0
       isAsset: 0
       _id: 1049827533
+    - globalId:
+        globalObjectIdString: GlobalObjectId_V1-2-0006a4911ea31f04cbdc6a143a151ff3-957426062-0
+      _typeString: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      _obj: {fileID: 0}
+      isSceneGameObject: 1
+      isFolder: 0
+      isAsset: 0
+      _id: 1062274414
+    - globalId:
+        globalObjectIdString: GlobalObjectId_V1-2-0006a4911ea31f04cbdc6a143a151ff3-372701562-0
+      _typeString: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      _obj: {fileID: 0}
+      isSceneGameObject: 1
+      isFolder: 0
+      isAsset: 0
+      _id: 1058076607
     name: Map
     _id: 1044667138
-  - items: []
+  - items:
+    - globalId:
+        globalObjectIdString: GlobalObjectId_V1-1-f627d81b1e616d143aac05a391727637-102900000-0
+      _typeString: UnityEditor.DefaultAsset, UnityEditor.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      _obj: {fileID: 102900000, guid: f627d81b1e616d143aac05a391727637, type: 3}
+      isSceneGameObject: 0
+      isFolder: 1
+      isAsset: 0
+      _id: 1055826298
+    - globalId:
+        globalObjectIdString: GlobalObjectId_V1-1-b6ad794cd1c70b248aa417b21034400e-6562541755985119412-0
+      _typeString: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      _obj: {fileID: 6562541755985119412, guid: b6ad794cd1c70b248aa417b21034400e, type: 3}
+      isSceneGameObject: 0
+      isFolder: 0
+      isAsset: 1
+      _id: 1052824034
     name: Page 3
     _id: 1040655273
   - items: []

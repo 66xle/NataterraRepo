@@ -74,6 +74,7 @@ public class AH_UnitHandler : IActionHandler<AC_UnitInitialSpawnCommand>, IActio
         bool combatStateChanged = _map.EvaluateCombatCell(command.PlayerID, command.SelectedIndex, command.Destination, out bool enableOriginCombatUI, out bool enableDestinationCombatUI);
 
         List<Cell> cellPath = _map.GetCellPath(path);
+
         List<VisualHex> listHexes = _gs.PathSystem.ConvertHexes(cellPath);
         
         Vector3 start = _gs.TGS.CellGetPosition(path[0]);
@@ -83,7 +84,10 @@ public class AH_UnitHandler : IActionHandler<AC_UnitInitialSpawnCommand>, IActio
         if (combatStateChanged)
             _gs.UISystem.ShowCombatIconToAll(command.SelectedIndex, command.Destination, enableOriginCombatUI, enableDestinationCombatUI);
 
-        _gs.UnitSystem.MoveUnit(command.ListOfUnitGUID, listHexes, start, end);
+
+        CellBorderData borderData = _gs.PathSystem.GetBorderData(cellPath);
+        
+        _gs.UnitSystem.MoveUnit(command.ListOfUnitGUID, borderData.borderVertices, end);
         _gs.SetStateChanges(_map.GetStateChanges());
 
         _map.OnMoveUnit?.Invoke(command.PlayerID, command.Destination, _map);

@@ -8,6 +8,7 @@ using VisualPath;
 public class PathSystem : NetworkBehaviour
 {
     public VisualPathManager PathManager;
+    public GraphManager GraphManager;
      
     TerrainGridSystem _tgs;
 
@@ -20,15 +21,15 @@ public class PathSystem : NetworkBehaviour
         _tgs = TerrainGridSystem.instance;
     }
 
-    public async Task<List<Vector3>> GeneratePath(List<VisualHex> corridors, Vector3 start, Vector3 end)
+
+    public void CreateCorridor(List<Vector3> borderVertices)
     {
-        HighlightHexPath(corridors);
 
-        List<VisualRoad> roads = BuildVisualRoads();
-        PathManager.CreateRequest(corridors, start, end, roads, ConvertHexes(_tgs.cells));
-        List<Vector3> path = await PathManager.GeneratePath();
+    }
 
-        return path;
+    public CellBorderData GetBorderData(List<Cell> cells)
+    {
+        return _tgs.CellGetBorderData(cells);
     }
 
     public List<VisualHex> ConvertHexes(List<Cell> tgsCells)
@@ -55,28 +56,7 @@ public class PathSystem : NetworkBehaviour
         return listHex;
     }
 
-    private List<VisualRoad> BuildVisualRoads()
-    {
-        List<VisualRoad> roads = new();
-
-        foreach (RoadWrapper road in PathManager.ListOfRoads)
-        {
-            List<int> hexIds = new();
-            List<Vector3> points = new();
-
-            foreach (Transform point in PathManager.RoadPoints)
-            {
-                points.Add(point.position);
-
-                Cell cell = _tgs.CellGetAtWorldPosition(point.position);
-                hexIds.Add(cell.index);
-            }
-
-            roads.Add(new(1, points, hexIds));
-        }
-
-        return roads;
-    }
+   
 
     private void HighlightHexPath(List<VisualHex> corridors)
     {
