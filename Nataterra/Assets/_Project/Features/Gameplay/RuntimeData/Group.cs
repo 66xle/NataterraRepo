@@ -11,4 +11,14 @@ public class Group : IPackedAuto
     {
         ListOfUnits = new List<Unit>() { unit };
     }
+
+    public Group(Group group)
+    {
+        ListOfUnits = new();
+
+        foreach (Unit unit in group.ListOfUnits)
+        {
+            ListOfUnits.Add(new Unit(unit));
+        }
+    }
 }

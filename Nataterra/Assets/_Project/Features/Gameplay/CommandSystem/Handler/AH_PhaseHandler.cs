@@ -155,7 +155,7 @@ public class AH_PhaseHandler : IActionHandler<AC_PhaseEndPhaseCommand>
         _gs.UISystem.ResourceUpdateClientUI(playerID);
         _gs.UISystem.UnitAvaliableUpdateClientUI(playerID, units);
 
-        _gs.UnitSystem.SpawnUnitToAll(units, guids, baseIndex);
+        _gs.UnitSystem.SpawnUnitToAll(playerID, units, guids, baseIndex);
 
         return false;
     }

@@ -151,7 +151,7 @@ public class SMM_MovementPhaseState : GameplayBaseState
                 return;
 
             List<Unit> units = MapCtx.GetUnitList(cellIndex);
-            Dictionary<UnitType, Group> dictTypes = MapCtx.GetDictOfUnitTypes(cellIndex);
+            Dictionary<UnitType, Group> dictTypes = MapCtx.GetDictOfUnitTypes(MapCtx.LocalPlayerID, cellIndex);
 
             MapCtx.GS.UISystem.ShowSelectionIcons(dictTypes, cellIndex);
         }

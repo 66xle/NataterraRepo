@@ -17,9 +17,11 @@ public class MapStateMachine : NetworkBehaviour
     ServerMap _serverMap;
     List<HexCellState> _state;
     FactionState _factionState;
-    Dictionary<string, GameObject> _unitObjects;
     Dictionary<UnitType, UnitData> _dictOfUnits;
     Dictionary<PlayerID, Base> _dictFaction;
+
+    Dictionary<(PlayerID, int, UnitType), FormationController> _formationObjects;
+    Dictionary<string, GameObject> _unitObjects;
 
     Cell _selectedCell;
     GameObject _movementBorder;
@@ -66,6 +68,8 @@ public class MapStateMachine : NetworkBehaviour
         InstanceHandler.UnregisterInstance<MapStateMachine>();
     }
 
+    #region Setup
+
     public void SetupServer(Dictionary<UnitType, UnitData> dictUnits, List<HexCellState> state)
     {
         MapData mapData = GameManager.Instance.MapData;
@@ -80,11 +84,26 @@ public class MapStateMachine : NetworkBehaviour
     {
         _dictOfUnits = dictUnits;
         _unitObjects = new();
+        _formationObjects = new();
 
         ClientRuntime client = await SetupClientOnServer();
         _factionState = client.FactionState;
-        _state = client.MapState;
         _localPlayerID = client.ID;
+        _state = new();
+
+        if (isHost)
+        {
+            // Host gets reference of map state, so we deep copy it
+            foreach (HexCellState state in client.MapState)
+            {
+                _state.Add(new HexCellState(state));
+            }
+        }
+        else
+        {
+            _state = client.MapState;
+        }
+
 
         if (!isHost)
         {
@@ -137,11 +156,7 @@ public class MapStateMachine : NetworkBehaviour
         _tgs.CellsUpdateNeighbours();
         _tgs.RedrawCells(_tgs.cells);
     }
-
-    public void AddFaction(PlayerID playerID, Base facton)
-    {
-        _serverMap.AddFaction(playerID, facton);
-    }
+     
 
     public void SetFaction(Dictionary<PlayerID, Base> dictFactions)
     {
@@ -186,6 +201,10 @@ public class MapStateMachine : NetworkBehaviour
         _serverMap.AddFaction(playerID, data.Settings.Faction);
     }
 
+    #endregion
+
+
+
     [ServerRpc]
     public void SendCommandToServer(IActionCommand command, RPCInfo info = default)
     {
@@ -229,7 +248,7 @@ public class MapStateMachine : NetworkBehaviour
         }
 
         _serverMap.BattleComplete(winnerID.Value, loserID.Value, cellIndex);
-        GS.UnitSystem.DestroyUnitObjects(guids);
+        GS.UnitSystem.DestroyUnitObjects(loserID.Value, guids);
     }
 
     public Base GetFaction(PlayerID playerID)
@@ -242,14 +261,35 @@ public class MapStateMachine : NetworkBehaviour
         _factionState = state;
     }
 
-    public void SetCellState(HexCellState cellState, int cellIndex)
+
+    #region Units GameObjects
+
+    public void AddFormation(PlayerID playerID, FormationController controller, int cellIndex)
     {
-        _state[cellIndex] = cellState;
+        _formationObjects.Add((playerID, cellIndex, controller.Type), controller);
     }
 
-    public List<HexCellState> GetState()
+    public void RemoveFormation(PlayerID playerID, FormationController controller)
     {
-        return _state;
+        _formationObjects.Remove((playerID, controller.CellIndex, controller.Type));
+    }
+
+    public bool DoesFormationExist(PlayerID playerID, int cellIndex, UnitType type)
+    {
+        return _formationObjects.ContainsKey((playerID, cellIndex, type));
+    }
+
+    public FormationController GetFormationFromUnit(PlayerID playerID, string unitGuid)
+    {
+        FormationAgent agent = _unitObjects[unitGuid].GetComponent<FormationAgent>();
+        FormationController controller = agent.Formation;
+
+        return _formationObjects[(playerID, controller.CellIndex, controller.Type)];
+    }
+
+    public FormationController GetFormationFromIndexAndType(PlayerID playerID, int cellIndex, UnitType type)
+    {
+        return _formationObjects[(playerID, cellIndex, type)];
     }
 
     public void AddUnitObject(string guid, GameObject obj)
@@ -263,6 +303,9 @@ public class MapStateMachine : NetworkBehaviour
         return _unitObjects[guid];
     }
 
+    #endregion
+
+    #region Unit Data
 
     public GameObject GetUnitPrefab(UnitType type)
     {
@@ -284,11 +327,32 @@ public class MapStateMachine : NetworkBehaviour
         return _dictOfUnits[type].MetalCost;
     }
 
+    #endregion
 
+
+    #region Map State
+
+    public void SetCellState(HexCellState cellState, int cellIndex)
+    {
+        _state[cellIndex] = cellState;
+    }
+
+    public List<HexCellState> GetState()
+    {
+        return _state;
+    }
 
     public bool UnitExistOnCell(int cellIndex)
     {
         return _state[cellIndex].DictOfGroups.Count == 0 ? false : true;
+    }
+
+    public bool UnitTypeExistOnCell(int cellIndex, UnitType type)
+    {
+        if (!_state[cellIndex].DictOfGroups.ContainsKey(_localPlayerID))
+            return false;
+            
+        return _state[cellIndex].DictOfGroups[_localPlayerID].ContainsKey(type);
     }
 
     public List<Unit> GetUnitList(int cellIndex)
@@ -298,11 +362,17 @@ public class MapStateMachine : NetworkBehaviour
         return _state[cellIndex].DictOfGroups[_localPlayerID][unitTypes[0]].ListOfUnits;
     }
 
-    public Dictionary<UnitType, Group> GetDictOfUnitTypes(int cellIndex)
+    public Dictionary<UnitType, Group> GetDictOfUnitTypes(PlayerID playerID, int cellIndex)
     {
-        return _state[cellIndex].DictOfGroups[_localPlayerID];
+        if (!_state[cellIndex].DictOfGroups.ContainsKey(playerID))
+            return null;
+
+        return _state[cellIndex].DictOfGroups[playerID];
     }
 
+    #endregion
+
+    #region Movement Border
 
     public int GetOrigin(List<Unit> units, int selectedIndex, out bool IsOrigin)
     {
@@ -496,4 +566,7 @@ public class MapStateMachine : NetworkBehaviour
 
         return path;
     }
+
+    #endregion
+
 }

@@ -1438,6 +1438,7 @@ MonoBehaviour:
   _invertedPathToNearestParent: 
   _directChildren: []
   Traversal: {fileID: 372701564}
+  FormationPrefab: {fileID: 1768336034285809241, guid: b696509641e19eb4aa8ec951112fd640, type: 3}
 --- !u!1 &851257857
 GameObject:
   m_ObjectHideFlags: 0
@@ -1585,7 +1586,7 @@ MonoBehaviour:
   manualDebugFloorRoof: 0
   showSearchTree: 0
   unwalkableNodeDebugSize: 0.3
-  logPathResults: 1
+  logPathResults: 4
   maxNearestNodeDistance: 100
   scanOnStartup: 1
   fullGetNearestSearch: 0

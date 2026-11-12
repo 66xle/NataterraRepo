@@ -7,28 +7,18 @@ public class FormationAgent : MonoBehaviour
     private FormationController _formation;
     private AIDestinationSetter _destinationSetter;
     private AIPath _aiPath;
+    private CorridorPositionConstraint _constraint;
 
     private int _slotIndex;
     private Transform _slotTarget;
 
     public int SlotIndex => _slotIndex;
+    public FormationController Formation => _formation;
+
 
     private void Awake()
     {
-        _aiPath = GetComponent<AIPath>();
-        _destinationSetter = GetComponent<AIDestinationSetter>();
-        _formation = transform.parent.GetComponentInChildren<FormationController>();
-
-        ReachablePathUtility.Configure(_aiPath);
-
-        GameObject target = new GameObject(
-            $"{name}_FormationTarget"
-        );
-
-        _slotTarget = target.transform;
-
-        if (_destinationSetter != null)
-            _destinationSetter.target = _slotTarget;
+        
     }
 
     private void Update()
@@ -42,6 +32,28 @@ public class FormationAgent : MonoBehaviour
     private void LateUpdate()
     {
         UpdateSlotPosition();
+    }
+
+    public void Init(FormationController controller)
+    {
+        _aiPath = GetComponent<AIPath>();
+        _destinationSetter = GetComponent<AIDestinationSetter>();
+        _constraint = GetComponent<CorridorPositionConstraint>();
+        _formation = controller;
+
+        ReachablePathUtility.Configure(_aiPath);
+
+        GameObject target = new GameObject($"{name}_FormationTarget");
+
+        _slotTarget = target.transform;
+
+        if (_destinationSetter != null)
+            _destinationSetter.target = _slotTarget;
+    }
+
+    public void SetTraversal(CorridorTraversal traversal)
+    {
+        _constraint.Initialize(traversal);
     }
 
     private void UpdateSlotPosition()

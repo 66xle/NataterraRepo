@@ -36,4 +36,22 @@ public class Unit
         CellOrigin = cellOrigin;
         CurrentMovement = Movement;
     }
+
+    public Unit(Unit unit)
+    {
+        GUID = unit.GUID;
+        UnitType = unit.UnitType;
+
+        Attack = unit.Attack;
+        Armour = unit.Armour;
+        Health = unit.Health;
+        Initiative = unit.Initiative;
+        Group = unit.Group;
+        Movement = unit.Movement;
+
+        IsFlying = unit.IsFlying;
+
+        CellOrigin = unit.CellOrigin;
+        CurrentMovement = unit.CurrentMovement;
+    }
 }

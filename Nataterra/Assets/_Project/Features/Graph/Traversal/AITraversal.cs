@@ -3,6 +3,7 @@ using DrawXXL;
 using Pathfinding;
 using System.Collections.Generic;
 using System.Linq;
+using UnityEditor.PackageManager;
 using UnityEngine;
 
 
@@ -23,7 +24,7 @@ public class AITraversal : MonoBehaviour
     [Header("AI")]
     [SerializeField] Transform Formation;
 
-    private List<Seeker> _seekers;
+    private List<CorridorPositionConstraint> _agents;
 
     private CorridorTraversal _provider;
 
@@ -37,7 +38,7 @@ public class AITraversal : MonoBehaviour
         if (!EnableCorridor)
             return;
 
-        _seekers = Formation.GetComponentsInChildren<Seeker>().ToList();
+        _agents = Formation.GetComponentsInChildren<CorridorPositionConstraint>().ToList();
 
         List<Vector3> worldPoints = new();
         foreach (Vector3 point in CorridorScene.points)
@@ -46,10 +47,15 @@ public class AITraversal : MonoBehaviour
             worldPoints.Add(worldPoint);
         }
 
-        Initialize(_seekers, worldPoints);
+        Initialize(worldPoints);
+
+        foreach (CorridorPositionConstraint agent in _agents)
+        {
+            agent.Initialize(_provider);
+        }
     }
 
-    public void Initialize(List<Seeker> seekers, List<Vector3> points)
+    public CorridorTraversal Initialize(List<Vector3> points)
     {
         GridGraph graph = AstarPath.active.data.gridGraph; 
         _allowedNodes = _allowedNodes = CorridorUtility.GetAllowedNodes(graph, points);
@@ -59,11 +65,7 @@ public class AITraversal : MonoBehaviour
 
         Debug.Log($"Corridor initialized: {_allowedNodes.Count} nodes, {_edgePenalties.Count} penalized nodes.");
 
-        foreach (Seeker seeker in seekers)
-        {
-            CorridorPositionConstraint constraint = seeker.GetComponent<CorridorPositionConstraint>();
-            constraint.Initialize(_provider);
-        }
+        return _provider;
     }
 
 

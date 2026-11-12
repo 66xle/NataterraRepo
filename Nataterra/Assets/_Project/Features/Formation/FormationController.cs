@@ -1,8 +1,9 @@
 
+using Pathfinding;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
-using Pathfinding;
-using System.Linq;
+using PurrNet;
 
 public enum FormationType
 {
@@ -18,6 +19,7 @@ public class FormationController : MonoBehaviour
     [Header("Movement")]
     [SerializeField] private float _formationSpeed = 5f;
     [SerializeField] private float _agentSpeed = 5f;
+    [SerializeField] private float _nearDestination = 2f;
 
     [Header("Formation")]
     [SerializeField] private FormationType _formationType = FormationType.Grid;
@@ -46,21 +48,40 @@ public class FormationController : MonoBehaviour
     [SerializeField] private float _reassignmentThreshold = 0.5f;
     [SerializeField] private float _rotationReassignmentAngle = 5f;
 
+
+    private string _guid;
+    
     private float _currentCohesion = 1f;
     private float _reassignmentTimer;
     private bool _hasAssignedSlots;
+    private int _lastAgentCount;
+
+    private PlayerID _playerID;
+    private FormationController _formationToMerge;
+    private bool _isNearDestination;
 
     private Quaternion _lastAssignmentRotation;
 
-    // Temp Testing
+    private int _currentCellIndex;
+    private int _destinationCellIndex;
+    private UnitType? _unitType = null;
+
+    // Temp for testing (GraphTesting Scene)
     private Vector3 _lastDestination;
     private bool _hasPreviousDestination;
 
     private AIPath _aiPath;
-    private AIDestinationSetter _destinationSetter;
-    private List<FormationAgent> _agents = new();
+    private CorridorPositionConstraint _constraint;
+    [HideInInspector] public List<FormationAgent> Agents = new();
 
-    
+    public Action<PlayerID, FormationController, FormationController> OnNearDestination;
+
+
+    public FormationController FormationToMerge => _formationToMerge;
+    public int CellIndex => _currentCellIndex;
+    public int DestinationCellIndex => _destinationCellIndex;
+    public UnitType Type => _unitType.Value;
+    public string GUID => _guid;
 
     public Vector3 Destination => _aiPath.destination;
     public float Cohesion => _currentCohesion;
@@ -68,20 +89,13 @@ public class FormationController : MonoBehaviour
 
     public Vector3 Position => transform.position;
     public Quaternion Rotation => transform.rotation;
-    public int AgentCount => _agents.Count;
+    public int AgentCount => Agents.Count;
 
     private void Awake()
     {
-        _aiPath = GetComponent<AIPath>();
-        _destinationSetter = GetComponent<AIDestinationSetter>();
+        //Agents = transform.parent.GetComponentsInChildren<FormationAgent>().ToList();
 
-        _agents = transform.parent
-            .GetComponentsInChildren<FormationAgent>()
-            .ToList();
-
-        ReachablePathUtility.Configure(_aiPath);
-
-        AssignAgents();
+        //AssignAgents();
 
         _currentCohesion = CalculateCohesion();
 
@@ -93,6 +107,53 @@ public class FormationController : MonoBehaviour
         UpdateDestination();
         UpdateCohesion();
         UpdateFormationRotation();
+        UpdateAgents();
+        IsNearDestination();
+    }
+
+
+    public void Init(PlayerID playerID, string guid, int cellIndex, UnitType type)
+    {
+        _playerID = playerID;
+        _guid = guid;
+        Agents = new();
+        _currentCellIndex = cellIndex;
+        _unitType = type;
+
+        _isNearDestination = true;
+        _aiPath = GetComponent<AIPath>();
+        _constraint = GetComponent<CorridorPositionConstraint>();
+    }
+
+    public void SetTraversal(CorridorTraversal traversal)
+    {
+        _constraint.Initialize(traversal);
+    }
+
+
+    public void SetDestinationIndex(int destination)
+    {
+        _destinationCellIndex = destination;
+    }
+
+    public void SetCellIndex(int cellIndex)
+    {
+        _currentCellIndex = cellIndex;
+    }
+
+    public void AddAgent(FormationAgent agent)
+    {
+        Agents.Add(agent);
+    }
+
+    public void RemoveAgent(FormationAgent agent)
+    {
+        Agents.Remove(agent);
+    }
+
+    public void SetFormationToMerge(FormationController controller)
+    {
+        _formationToMerge = controller;
     }
 
     private void UpdateDestination()
@@ -117,6 +178,10 @@ public class FormationController : MonoBehaviour
         TeleportToFurthestAgent(currentDestination);
     }
 
+    public Vector3 GetAgentTargetPosition(FormationAgent agent)
+    {
+        return GetSlotPosition(agent.SlotIndex);
+    }
 
     #region Cohesion
 
@@ -147,7 +212,7 @@ public class FormationController : MonoBehaviour
 
     private float CalculateCohesion()
     {
-        if (_agents.Count == 0)
+        if (Agents.Count == 0)
             return 1f;
 
         int agentsInFormation = 0;
@@ -156,7 +221,7 @@ public class FormationController : MonoBehaviour
         float cohesionDistanceSqr =
             _cohesionDistance * _cohesionDistance;
 
-        foreach (FormationAgent agent in _agents)
+        foreach (FormationAgent agent in Agents)
         {
             if (agent == null)
                 continue;
@@ -180,11 +245,6 @@ public class FormationController : MonoBehaviour
 
     #endregion
 
-    public Vector3 GetAgentTargetPosition(FormationAgent agent)
-    {
-        return GetSlotPosition(agent.SlotIndex);
-    }
-
     #region Movement
 
     public void SetDestination(Vector3 destination)
@@ -192,10 +252,10 @@ public class FormationController : MonoBehaviour
         if (_aiPath == null)
             return;
 
-        if (_destinationSetter != null)
-            _destinationSetter.target = null;
+        _isNearDestination = false;
 
         _aiPath.destination = destination;
+        _aiPath.SearchPath();
 
         TeleportToFurthestAgent(destination);
     }
@@ -213,7 +273,7 @@ public class FormationController : MonoBehaviour
         FormationAgent furthestAgent = null;
         float furthestDistance = 0f;
 
-        foreach (FormationAgent agent in _agents)
+        foreach (FormationAgent agent in Agents)
         {
             Vector3 offset = agent.transform.position - transform.position;
             offset.y = 0f;
@@ -284,13 +344,37 @@ public class FormationController : MonoBehaviour
         ReassignSlots(false);
     }
 
+    private void IsNearDestination()
+    {
+        if (_formationToMerge == null)
+            return;
+
+        if (_aiPath.remainingDistance <= _nearDestination && !_isNearDestination)
+        {
+            OnNearDestination?.Invoke(_playerID, this, _formationToMerge);
+
+            _isNearDestination = true;
+            _formationToMerge = null;
+        }
+    }
+
     #endregion
 
     #region Agent Assignment
 
+    private void UpdateAgents()
+    {
+        if (_lastAgentCount != AgentCount)
+        {
+            AssignAgents();
+        }
+    }
+
     public void AssignAgents()
     {
-        _agents.RemoveAll(agent => agent == null);
+        _lastAgentCount = AgentCount;
+
+        Agents.RemoveAll(agent => agent == null);
 
         _hasAssignedSlots = false;
 
@@ -301,9 +385,9 @@ public class FormationController : MonoBehaviour
 
     private void ReassignSlots(bool force)
     {
-        _agents.RemoveAll(agent => agent == null);
+        Agents.RemoveAll(agent => agent == null);
 
-        int count = _agents.Count;
+        int count = Agents.Count;
 
         if (count == 0)
             return;
@@ -312,7 +396,7 @@ public class FormationController : MonoBehaviour
 
         for (int agentIndex = 0; agentIndex < count; agentIndex++)
         {
-            Vector3 agentPosition = _agents[agentIndex].transform.position;
+            Vector3 agentPosition = Agents[agentIndex].transform.position;
 
             for (int slotIndex = 0; slotIndex < count; slotIndex++)
             {
@@ -335,7 +419,7 @@ public class FormationController : MonoBehaviour
         {
             for (int i = 0; i < count; i++)
             {
-                int slotIndex = _agents[i].SlotIndex;
+                int slotIndex = Agents[i].SlotIndex;
 
                 if (slotIndex < 0 || slotIndex >= count)
                 {
@@ -364,7 +448,7 @@ public class FormationController : MonoBehaviour
 
         for (int i = 0; i < count; i++)
         {
-            _agents[i].SetFormation(
+            Agents[i].SetFormation(
                 this,
                 optimalAssignment[i]
             );
@@ -386,7 +470,7 @@ public class FormationController : MonoBehaviour
 
     public Vector3 GetSlotPosition(int slotIndex)
     {
-        if (slotIndex < 0 || slotIndex >= _agents.Count)
+        if (slotIndex < 0 || slotIndex >= Agents.Count)
             return transform.position;
 
         Vector3 localPosition = _formationType switch
@@ -405,7 +489,7 @@ public class FormationController : MonoBehaviour
     private Vector3 GetLinePosition(int index)
     {
         float x = (
-            index - (_agents.Count - 1) * 0.5f
+            index - (Agents.Count - 1) * 0.5f
         ) * _horizontalSpacing;
 
         return new Vector3(x, 0f, 0f);
@@ -429,7 +513,7 @@ public class FormationController : MonoBehaviour
 
         int agentsInRow = Mathf.Min(
             columns,
-            _agents.Count - row * columns
+            Agents.Count - row * columns
         );
 
         float x = (
@@ -465,12 +549,12 @@ public class FormationController : MonoBehaviour
 
     private Vector3 GetCirclePosition(int index)
     {
-        if (_agents.Count == 0)
+        if (Agents.Count == 0)
             return Vector3.zero;
 
         float angle = (
             2f * Mathf.PI * index
-        ) / _agents.Count;
+        ) / Agents.Count;
 
         float x = Mathf.Sin(angle) * _circleRadius;
         float z = Mathf.Cos(angle) * _circleRadius;

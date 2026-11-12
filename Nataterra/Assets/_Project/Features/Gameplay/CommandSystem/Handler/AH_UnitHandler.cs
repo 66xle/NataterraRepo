@@ -25,7 +25,7 @@ public class AH_UnitHandler : IActionHandler<AC_UnitInitialSpawnCommand>, IActio
         List<UnitType> units = _map.FactionSettings[faction].StartingUnits;
         List<string> GUIDs = _map.AddUnit(command.PlayerID, units, cellIndex);
 
-        _gs.UnitSystem.SpawnUnitToAll(units, GUIDs, cellIndex);
+        _gs.UnitSystem.SpawnUnitToAll(command.PlayerID, units, GUIDs, cellIndex);
         _gs.SetStateChanges(_map.GetStateChanges());
     }
 
@@ -74,20 +74,18 @@ public class AH_UnitHandler : IActionHandler<AC_UnitInitialSpawnCommand>, IActio
         bool combatStateChanged = _map.EvaluateCombatCell(command.PlayerID, command.SelectedIndex, command.Destination, out bool enableOriginCombatUI, out bool enableDestinationCombatUI);
 
         List<Cell> cellPath = _map.GetCellPath(path);
+        CellBorderData borderData = _gs.PathSystem.GetBorderData(cellPath);
 
-        List<VisualHex> listHexes = _gs.PathSystem.ConvertHexes(cellPath);
-        
-        Vector3 start = _gs.TGS.CellGetPosition(path[0]);
-        Vector3 end = _gs.TGS.CellGetPosition(path[path.Count - 1]);
+        int start = path[0];
+        int end = path[path.Count - 1];
 
+        UnitType type = selectedUnits[0].UnitType;
 
         if (combatStateChanged)
             _gs.UISystem.ShowCombatIconToAll(command.SelectedIndex, command.Destination, enableOriginCombatUI, enableDestinationCombatUI);
 
 
-        CellBorderData borderData = _gs.PathSystem.GetBorderData(cellPath);
-        
-        _gs.UnitSystem.MoveUnit(command.ListOfUnitGUID, borderData.borderVertices, end);
+        _gs.UnitSystem.MoveUnit(command.PlayerID, command.ListOfUnitGUID, command.ListOfUnitType, borderData.borderVertices, path[0], path[path.Count - 1]);
         _gs.SetStateChanges(_map.GetStateChanges());
 
         _map.OnMoveUnit?.Invoke(command.PlayerID, command.Destination, _map);

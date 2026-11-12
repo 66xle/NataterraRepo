@@ -1,7 +1,6 @@
 using PurrNet;
 using PurrNet.Packing;
 using System.Collections.Generic;
-using UnityEngine;
 
 public class HexCellState : IPackedAuto
 {
@@ -32,9 +31,21 @@ public class HexCellState : IPackedAuto
         Resource = state.Resource;
         Faction = state.Faction;
 
-        DictOfGroups = state.DictOfGroups;
-
         IsInCombat = state.IsInCombat;
         Attacker = state.Attacker;
+
+        DictOfGroups = new();
+
+        foreach (var pair in state.DictOfGroups)
+        {
+            Dictionary<UnitType, Group> groups = new();
+
+            foreach (var group in pair.Value)
+            {
+                groups[group.Key] = new Group(group.Value);
+            }
+
+            DictOfGroups[pair.Key] = groups;
+        }
     }
 }
