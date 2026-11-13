@@ -390,8 +390,22 @@ public class MapStateMachine : NetworkBehaviour
         return origin;
     }
 
-    public int GetLowestMovement(List<Unit> units)
+    public int GetLowestMovement(List<Unit> units, bool isOrigin)
     {
+        if (isOrigin)
+        {
+            int maxMovement = units[0].Movement;
+
+            // Get the lowest avaliable movement
+            for (int i = 1; i < units.Count; i++)
+            {
+                if (units[i].Movement < maxMovement)
+                    maxMovement = units[i].Movement;
+            }
+
+            return maxMovement;
+        }
+
         int currentMovement = units[0].CurrentMovement;
 
         // Get the lowest avaliable movement
@@ -561,6 +575,11 @@ public class MapStateMachine : NetworkBehaviour
         path.Reverse();
 
         return path;
+    }
+
+    public CellBorderData GetBorderData(List<Cell> cells)
+    {
+        return _tgs.CellGetBorderData(cells);
     }
 
     #endregion

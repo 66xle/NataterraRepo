@@ -62,7 +62,7 @@ public class AH_UnitHandler : IActionHandler<AC_UnitInitialSpawnCommand>, IActio
 
         // Used to calculate current unit's pathing
         int origin = _gs.MSM.GetOrigin(selectedUnits, command.SelectedIndex, out bool IsOrigin);
-        int lowestMovement = _gs.MSM.GetLowestMovement(selectedUnits);
+        int lowestMovement = _gs.MSM.GetLowestMovement(selectedUnits, IsOrigin);
         bool flying = Extensions.EqualAll(selectedUnits, true, units => units.IsFlying);
         DijkstraResult groupResult = _gs.MSM.CalculateMovementRange(command.PlayerID, origin, lowestMovement, _map.GetCells(), _map.GetState(), flying);
 
@@ -74,7 +74,9 @@ public class AH_UnitHandler : IActionHandler<AC_UnitInitialSpawnCommand>, IActio
         bool combatStateChanged = _map.EvaluateCombatCell(command.PlayerID, command.SelectedIndex, command.Destination, out bool enableOriginCombatUI, out bool enableDestinationCombatUI);
 
         List<Cell> cellPath = _map.GetCellPath(path);
-        CellBorderData borderData = _gs.PathSystem.GetBorderData(cellPath);
+        CellBorderData borderData = _gs.MSM.GetBorderData(cellPath);
+
+        
 
         int start = path[0];
         int end = path[path.Count - 1];

@@ -78,7 +78,7 @@ public class SMM_MovementPhaseState : GameplayBaseState
 
         int origin = MapCtx.GetOrigin(MapCtx.SelectedUnits, MapCtx.SelectedCell.index, out bool IsOrigin);
 
-        int lowestMovement = MapCtx.GetLowestMovement(MapCtx.SelectedUnits);
+        int lowestMovement = MapCtx.GetLowestMovement(MapCtx.SelectedUnits, IsOrigin);
 
         if (lowestMovement == 0)
         {
