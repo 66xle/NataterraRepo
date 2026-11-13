@@ -38,7 +38,7 @@ public class ServerMap
 
         _map.OnBattleComplete?.Invoke(winner, _map);
 
-        BaseCaptured(_map.CurrentPlayerTurn, cellIndex);
+        BaseCaptured(winner, cellIndex);
     }
 
     void PlayerVictory(VictoryCondition victory)
@@ -46,7 +46,7 @@ public class ServerMap
         _gs.PlayerVictoryToAll(victory);
     }
 
-    void BaseCaptured(PlayerID activePlayer, int cellIndex, ServerMapWrapper map = null)
+    void BaseCaptured(PlayerID playerCapturing, int cellIndex, ServerMapWrapper map = null)
     {
         Base baseCaptured = _map.GetBaseFromCellIndex(cellIndex);
         if (baseCaptured == Base.None)
@@ -56,7 +56,7 @@ public class ServerMap
             return;
 
         PlayerID? removePlayer = _map.GetPlayerID(baseCaptured);
-        if (removePlayer == null)
+        if (removePlayer == null || removePlayer.Value == playerCapturing)
             return;
 
         _map.RemovePlayerFromQueue(removePlayer.Value);
