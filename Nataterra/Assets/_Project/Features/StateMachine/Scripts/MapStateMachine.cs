@@ -115,7 +115,6 @@ public class MapStateMachine : NetworkBehaviour
 
         Base faction = await GetBase();
         GS.UISystem.Setup(faction);
-        GS.PathSystem.Setup();
 
         await LoadClientMap();
     }
@@ -391,11 +390,8 @@ public class MapStateMachine : NetworkBehaviour
         return origin;
     }
 
-    public int GetLowestMovement(List<Unit> units, bool isOrigin)
+    public int GetLowestMovement(List<Unit> units)
     {
-        if (isOrigin)
-            return units[0].Movement;
-
         int currentMovement = units[0].CurrentMovement;
 
         // Get the lowest avaliable movement

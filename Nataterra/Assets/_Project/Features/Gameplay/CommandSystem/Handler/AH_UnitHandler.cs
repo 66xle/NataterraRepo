@@ -62,7 +62,7 @@ public class AH_UnitHandler : IActionHandler<AC_UnitInitialSpawnCommand>, IActio
 
         // Used to calculate current unit's pathing
         int origin = _gs.MSM.GetOrigin(selectedUnits, command.SelectedIndex, out bool IsOrigin);
-        int lowestMovement = _gs.MSM.GetLowestMovement(selectedUnits, IsOrigin);
+        int lowestMovement = _gs.MSM.GetLowestMovement(selectedUnits);
         bool flying = Extensions.EqualAll(selectedUnits, true, units => units.IsFlying);
         DijkstraResult groupResult = _gs.MSM.CalculateMovementRange(command.PlayerID, origin, lowestMovement, _map.GetCells(), _map.GetState(), flying);
 
