@@ -24,17 +24,13 @@ public class FormationController : MonoBehaviour
     [SerializeField] private float _agentSpeed = 5f;
     [SerializeField] private float _nearDestination = 2f;
 
-    [Header("Formation")]
-    [SerializeField] private FormationType _formationType = FormationType.Grid;
+    [Header("Agent Speed")]
+    [Tooltip("How far behind the average position of the other units an agent must be to reach maximum catch-up speed.")]
+    [SerializeField] private float _catchUpDistance = 2f;
+    [SerializeField] private float _maximumSpeedMultiplier = 2f;
 
-    [Header("Grid Settings")]
-    [SerializeField] private int _gridColumns = 3;
-
-    [Header("Circle Settings")]
-    [SerializeField] private float _circleRadius = 4f;
-
-    [Header("Rotation")]
-    [SerializeField] private float _rotationSpeed = 8f;
+    [Tooltip("How quickly an agent accelerates or decelerates towards its calculated target speed. Higher values make speed changes happen faster.")]
+    [SerializeField] private float _speedResponse = 3f;
 
     [Header("Spacing")]
     [SerializeField] private float _horizontalSpacing = 2f;
@@ -50,6 +46,20 @@ public class FormationController : MonoBehaviour
     [SerializeField] private float _reassignmentInterval = 0.5f;
     [SerializeField] private float _reassignmentThreshold = 0.5f;
     [SerializeField] private float _rotationReassignmentAngle = 5f;
+
+    [Header("Formation")]
+    [SerializeField] private FormationType _formationType = FormationType.Grid;
+
+    [Header("Grid Settings")]
+    [SerializeField] private int _gridColumns = 3;
+
+    [Header("Circle Settings")]
+    [SerializeField] private float _circleRadius = 4f;
+
+    [Header("Rotation")]
+    [SerializeField] private float _rotationSpeed = 8f;
+
+    
 
 
     private string _guid;
@@ -89,6 +99,7 @@ public class FormationController : MonoBehaviour
     public Vector3 Destination => _aiPath.destination;
     public float Cohesion => _currentCohesion;
     public float AgentSpeed => _agentSpeed;
+    public float SpeedResponse => _speedResponse;
 
     public Vector3 Position => transform.position;
     public Quaternion Rotation => transform.rotation;
@@ -140,7 +151,6 @@ public class FormationController : MonoBehaviour
         _constraint.Initialize(traversal);
     }
 
-
     public void SetDestinationIndex(int destination)
     {
         _destinationCellIndex = destination;
@@ -165,6 +175,7 @@ public class FormationController : MonoBehaviour
     {
         _formationToMerge = controller;
     }
+
 
     private void UpdateDestination()
     {
@@ -191,6 +202,59 @@ public class FormationController : MonoBehaviour
     public Vector3 GetAgentTargetPosition(FormationAgent agent)
     {
         return GetSlotPosition(agent.SlotIndex);
+    }
+
+    public float GetAgentSpeed(FormationAgent agent)
+    {
+        if (Agents.Count <= 1)
+            return _agentSpeed;
+
+        Vector3 agentPosition = agent.transform.position;
+        Vector3 formationForward = transform.forward;
+
+        // Determine how far behind the formation the agent is.
+        float agentProgress = Vector3.Dot(
+            agentPosition - transform.position,
+            formationForward
+        );
+
+        // Find the average progress of all other agents.
+        float totalProgress = 0f;
+        int count = 0;
+
+        foreach (FormationAgent other in Agents)
+        {
+            if (other == null || other == agent)
+                continue;
+
+            float progress = Vector3.Dot(
+                other.transform.position - transform.position,
+                formationForward
+            );
+
+            totalProgress += progress;
+            count++;
+        }
+
+        if (count == 0)
+            return _agentSpeed;
+
+        float averageProgress = totalProgress / count;
+
+        // Only boost agents that are falling behind their group.
+        float distanceBehind = averageProgress - agentProgress;
+
+        float catchUp = Mathf.Clamp01(
+            distanceBehind / _catchUpDistance
+        );
+
+        float speedMultiplier = Mathf.Lerp(
+            1f,
+            _maximumSpeedMultiplier,
+            catchUp
+        );
+
+        return _agentSpeed * speedMultiplier;
     }
 
     #region Cohesion

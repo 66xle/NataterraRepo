@@ -12,6 +12,8 @@ public class FormationAgent : MonoBehaviour
     private int _slotIndex;
     private Transform _slotTarget;
 
+    private float _currentSpeed;
+
     public int SlotIndex => _slotIndex;
     public FormationController Formation => _formation;
 
@@ -20,7 +22,11 @@ public class FormationAgent : MonoBehaviour
         if (_formation == null || _aiPath == null)
             return;
 
-        _aiPath.maxSpeed = _formation.AgentSpeed;
+        float targetSpeed = _formation.GetAgentSpeed(this);
+
+        _currentSpeed = Mathf.MoveTowards(_currentSpeed, targetSpeed, _formation.SpeedResponse * Time.deltaTime);
+
+        _aiPath.maxSpeed = _currentSpeed;
     }
 
     private void LateUpdate()
@@ -33,12 +39,13 @@ public class FormationAgent : MonoBehaviour
         _aiPath = GetComponent<AIPath>();
         _destinationSetter = GetComponent<AIDestinationSetter>();
         _constraint = GetComponent<CorridorPositionConstraint>();
+
         _formation = controller;
+        _currentSpeed = _formation.AgentSpeed;
 
         ReachablePathUtility.Configure(_aiPath);
 
         GameObject target = new GameObject($"{name}_FormationTarget");
-
         _slotTarget = target.transform;
 
         if (_destinationSetter != null)
