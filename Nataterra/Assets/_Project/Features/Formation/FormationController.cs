@@ -85,6 +85,7 @@ public class FormationController : MonoBehaviour
 
     private AIPath _aiPath;
     private CorridorPositionConstraint _constraint;
+    private Seeker _seeker;
     [HideInInspector] public List<FormationAgent> Agents = new();
 
     public Action<PlayerID, FormationController, FormationController> OnNearDestination;
@@ -112,6 +113,7 @@ public class FormationController : MonoBehaviour
 
         _aiPath = GetComponent<AIPath>();
         _constraint = GetComponent<CorridorPositionConstraint>();
+        _seeker = GetComponent<Seeker>();
 
         Agents = transform.parent.GetComponentsInChildren<FormationAgent>().ToList();
 
@@ -144,6 +146,7 @@ public class FormationController : MonoBehaviour
         _isNearDestination = true;
         _aiPath = GetComponent<AIPath>();
         _constraint = GetComponent<CorridorPositionConstraint>();
+        _seeker = GetComponent<Seeker>();
     }
 
     public void SetTraversal(CorridorTraversal traversal)
@@ -364,11 +367,33 @@ public class FormationController : MonoBehaviour
         if (furthestAgent == null)
             return;
 
+
         Vector3 teleportPosition = furthestAgent.transform.position;
 
         _aiPath.Teleport(teleportPosition);
 
         _lastDestination = destination;
+
+        _seeker.pathCallback += OnTeleportPathComplete;
+        _aiPath.SearchPath();
+    }
+
+    private void OnTeleportPathComplete(Path path)
+    {
+        _seeker.pathCallback -= OnTeleportPathComplete;
+
+        if (path.error || path.vectorPath == null || path.vectorPath.Count < 2)
+            return;
+
+        Vector3 nextWaypoint = path.vectorPath[1];
+
+        Vector3 direction = nextWaypoint - transform.position;
+        direction.y = 0f;
+
+        if (direction.sqrMagnitude > 0.001f)
+        {
+            transform.rotation = Quaternion.LookRotation(direction);
+        }
     }
 
     private void UpdateFormationRotation()
