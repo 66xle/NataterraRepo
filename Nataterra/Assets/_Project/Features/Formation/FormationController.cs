@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using PurrNet;
+using System.Linq;
 
 public enum FormationType
 {
@@ -16,6 +17,8 @@ public enum FormationType
 
 public class FormationController : MonoBehaviour
 {
+    public bool IsTesting = false;
+
     [Header("Movement")]
     [SerializeField] private float _formationSpeed = 5f;
     [SerializeField] private float _agentSpeed = 5f;
@@ -93,13 +96,20 @@ public class FormationController : MonoBehaviour
 
     private void Awake()
     {
-        //Agents = transform.parent.GetComponentsInChildren<FormationAgent>().ToList();
+        if (!IsTesting)
+            return;
 
-        //AssignAgents();
+        _aiPath = GetComponent<AIPath>();
+        _constraint = GetComponent<CorridorPositionConstraint>();
 
-        _currentCohesion = CalculateCohesion();
+        Agents = transform.parent.GetComponentsInChildren<FormationAgent>().ToList();
 
-        UpdateFormationSpeed();
+        foreach (var item in Agents)
+        {
+            item.Init(this);
+        }
+
+        AssignAgents();
     }
 
     private void Update()

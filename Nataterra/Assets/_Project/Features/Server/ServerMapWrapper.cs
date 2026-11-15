@@ -110,6 +110,7 @@ public class ServerMapWrapper
     {
         return _factionState[GetFaction(playerID)];
     }
+
     #endregion
 
     #region Units

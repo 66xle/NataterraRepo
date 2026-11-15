@@ -39,7 +39,7 @@ public class AH_UnitHandler : IActionHandler<AC_UnitInitialSpawnCommand>, IActio
         if (selectedUnits == null || selectedUnits.Count != command.ListOfUnitGUID.Count)
             return;
 
-        // Used to determine each unit's movement cost
+        // Validate if unit can path to destination
         List<DijkstraResult> listOfResults = new();
         foreach (Unit unit in selectedUnits)
         {

@@ -1147,7 +1147,7 @@ MonoBehaviour:
   manualDebugFloorRoof: 0
   showSearchTree: 0
   unwalkableNodeDebugSize: 0.3
-  logPathResults: 1
+  logPathResults: 4
   maxNearestNodeDistance: 100
   scanOnStartup: 1
   fullGetNearestSearch: 0
@@ -1345,6 +1345,7 @@ MonoBehaviour:
   ShowDebug: 1
   ShowOutsideNodes: 0
   NodeSize: 0.3
+  MaxNodes: 100
   Formation: {fileID: 484659973}
 --- !u!1 &1663902358
 GameObject:
@@ -1975,6 +1976,7 @@ GameObject:
   - component: {fileID: 2040621911}
   - component: {fileID: 2040621910}
   - component: {fileID: 2040621909}
+  - component: {fileID: 2040621912}
   m_Layer: 0
   m_Name: Formation
   m_TagString: Untagged
@@ -2009,8 +2011,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 19d51664230c36d42b835b7c4f6ab369, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Formation::FormationController
+  IsTesting: 1
   _formationSpeed: 7
   _agentSpeed: 8
+  _nearDestination: 2
   _formationType: 2
   _gridColumns: 3
   _circleRadius: 4
@@ -2023,6 +2027,7 @@ MonoBehaviour:
   _reassignmentInterval: 0.2
   _reassignmentThreshold: 0.1
   _rotationReassignmentAngle: 5
+  Agents: []
 --- !u!114 &2040621909
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2107,6 +2112,21 @@ MonoBehaviour:
   tagPenalties: 0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
   graphMask:
     value: -1
+--- !u!114 &2040621912
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2040621906}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ab942b833397ffb40af8718d5d711b35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Traversal::CorridorPositionConstraint
+  _correctionRadius: 2
+  _checkInterval: 0.1
+  _movementThreshold: 0.05
 --- !u!1 &2059710718
 GameObject:
   m_ObjectHideFlags: 0

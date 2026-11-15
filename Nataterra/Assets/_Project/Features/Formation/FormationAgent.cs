@@ -15,12 +15,6 @@ public class FormationAgent : MonoBehaviour
     public int SlotIndex => _slotIndex;
     public FormationController Formation => _formation;
 
-
-    private void Awake()
-    {
-        
-    }
-
     private void Update()
     {
         if (_formation == null || _aiPath == null)

@@ -33,14 +33,14 @@ MonoBehaviour:
       isAsset: 0
       _id: 1049259689
     - globalId:
-        globalObjectIdString: GlobalObjectId_V1-2-94ddef47071289948bc829598669ce64-1402554757-0
+        globalObjectIdString: GlobalObjectId_V1-2-94ddef47071289948bc829598669ce64-2040621906-0
       _typeString: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       _obj: {fileID: 0}
       isSceneGameObject: 1
       isFolder: 0
       isAsset: 0
-      _id: 1059673245
+      _id: 1041339993
     - globalId:
         globalObjectIdString: GlobalObjectId_V1-2-94ddef47071289948bc829598669ce64-1663902358-0
       _typeString: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0,
