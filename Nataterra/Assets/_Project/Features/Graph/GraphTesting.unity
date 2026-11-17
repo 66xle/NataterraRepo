@@ -1141,7 +1141,7 @@ MonoBehaviour:
     cacheStartup: 0
   showNavGraphs: 1
   showUnwalkableNodes: 0
-  debugMode: 4
+  debugMode: 6
   debugFloor: 0
   debugRoof: 1
   manualDebugFloorRoof: 0
@@ -1799,8 +1799,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1999353342}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.38377154, y: -0.03670089, z: 0.014999505, w: -0.9225766}
-  m_LocalPosition: {x: -9.677675, y: 4.2113404, z: -29.557068}
+  m_LocalRotation: {x: -0.43478087, y: 0.0805095, z: -0.03967214, w: -0.8960524}
+  m_LocalPosition: {x: -5.44256, y: 10.893879, z: -4.8296432}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2015,6 +2015,8 @@ MonoBehaviour:
   _formationSpeed: 7
   _agentSpeed: 8
   _nearDestination: 2
+  _slotSmoothTime: 0.5
+  _linkDistance: 1
   _catchUpDistance: 0.3
   _maximumSpeedMultiplier: 2
   _speedResponse: 4

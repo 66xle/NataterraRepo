@@ -1,10 +1,10 @@
 
 using Pathfinding;
+using PurrNet;
 using System;
 using System.Collections.Generic;
-using UnityEngine;
-using PurrNet;
 using System.Linq;
+using UnityEngine;
 
 public enum FormationType
 {
@@ -24,6 +24,8 @@ public class FormationController : MonoBehaviour
     [SerializeField] private float _agentSpeed = 5f;
     [SerializeField] private float _nearDestination = 2f;
     [SerializeField] private float _slotSmoothTime = 0.25f;
+    [SerializeField] private float _linkDistance = 1f;
+
 
     [Header("Agent Speed")]
     [Tooltip("How far behind the average position of the other units an agent must be to reach maximum catch-up speed.")]
@@ -84,6 +86,8 @@ public class FormationController : MonoBehaviour
     private Vector3 _lastDestination;
     private bool _hasPreviousDestination;
 
+    private bool _isLinkOnPath;
+
     private AIPath _aiPath;
     private CorridorPositionConstraint _constraint;
     private Seeker _seeker;
@@ -91,7 +95,7 @@ public class FormationController : MonoBehaviour
 
     public Action<PlayerID, FormationController, FormationController> OnNearDestination;
 
-    
+    public float LinkDistance => _linkDistance;
     public float SlotSmoothTime => _slotSmoothTime;
     public FormationController FormationToMerge => _formationToMerge;
     public int CellIndex => _currentCellIndex;
@@ -134,6 +138,8 @@ public class FormationController : MonoBehaviour
         UpdateFormationRotation();
         UpdateAgents();
         IsNearDestination();
+
+        CheckNodeLink();
     }
 
 
@@ -204,10 +210,49 @@ public class FormationController : MonoBehaviour
         TeleportToFurthestAgent(currentDestination);
     }
 
-    public Vector3 GetAgentTargetPosition(FormationAgent agent)
+    private void CheckNodeLink()
     {
-        return agent.CurrentSlotPos;
+        if (!_isLinkOnPath)
+            return;
+
+        Path path = _seeker.GetCurrentPath();
+        if (_aiPath.pathPending || path == null || path.path == null)
+            return;
+
+        for (int i = 0; i < path.path.Count; i++)
+        {
+            GraphNode node = path.path[i];
+            NodeLink2 link = NodeLink2.GetNodeLink(node);
+
+            if (link != null)
+            {
+                Vector3 startLinkPos = (Vector3)node.position;
+                Vector3 endLinkPos = (Vector3)path.path[i + 1].position;
+
+                float distance = Vector3.Distance(transform.position, startLinkPos);
+                if (distance <= _linkDistance)
+                {
+                    Debug.Log($"Link is near");
+
+                    _isLinkOnPath = false;
+
+                    _aiPath.Teleport(endLinkPos);
+
+                    // set agents target slot to link position
+                    foreach (FormationAgent agent in Agents)
+                    {
+                        agent.SetLinkPosition(startLinkPos, endLinkPos);
+                        Debug.Log(startLinkPos);
+                    }
+                }
+
+                return;
+            }
+        }
+
+        _isLinkOnPath = false;
     }
+
 
     public float GetAgentSpeed(FormationAgent agent)
     {
@@ -268,22 +313,14 @@ public class FormationController : MonoBehaviour
     {
         float targetCohesion = CalculateCohesion();
 
-        _currentCohesion = Mathf.MoveTowards(
-            _currentCohesion,
-            targetCohesion,
-            _cohesionResponse * Time.deltaTime
-        );
+        _currentCohesion = Mathf.MoveTowards(_currentCohesion, targetCohesion, _cohesionResponse * Time.deltaTime);
 
         UpdateFormationSpeed();
     }
 
     private void UpdateFormationSpeed()
     {
-        float speedMultiplier = Mathf.Lerp(
-            _minimumCohesionSpeed,
-            1f,
-            _currentCohesion
-        );
+        float speedMultiplier = Mathf.Lerp(_minimumCohesionSpeed, 1f, _currentCohesion);
 
         if (_aiPath != null)
             _aiPath.maxSpeed = _formationSpeed * speedMultiplier;
@@ -307,7 +344,7 @@ public class FormationController : MonoBehaviour
 
             validAgents++;
 
-            Vector3 slotPosition = GetAgentTargetPosition(agent);
+            Vector3 slotPosition = agent.CurrentSlotPos;
 
             Vector3 offset = agent.transform.position - slotPosition;
             offset.y = 0f;
@@ -397,6 +434,8 @@ public class FormationController : MonoBehaviour
             transform.rotation = Quaternion.LookRotation(direction);
         }
 
+        _isLinkOnPath = true;
+        CheckNodeLink();
         ReassignSlots(true);
     }
 
@@ -413,38 +452,7 @@ public class FormationController : MonoBehaviour
 
         Quaternion targetRotation = Quaternion.LookRotation(direction);
 
-        transform.rotation = Quaternion.Slerp(
-            transform.rotation,
-            targetRotation,
-            _rotationSpeed * Time.deltaTime
-        );
-
-        //UpdateRotationSlotAssignments();
-    }
-
-    private void UpdateRotationSlotAssignments()
-    {
-        if (!_hasAssignedSlots)
-            return;
-
-        _reassignmentTimer += Time.deltaTime;
-
-        if (_reassignmentTimer < _reassignmentInterval)
-            return;
-
-        _reassignmentTimer = 0f;
-
-        float rotationDifference = Quaternion.Angle(
-            _lastAssignmentRotation,
-            transform.rotation
-        );
-
-        if (rotationDifference < _rotationReassignmentAngle)
-            return;
-
-        _lastAssignmentRotation = transform.rotation;
-
-        ReassignSlots(false);
+        transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, _rotationSpeed * Time.deltaTime);
     }
 
     private void IsNearDestination()

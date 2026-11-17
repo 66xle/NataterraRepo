@@ -17,6 +17,10 @@ public class FormationAgent : MonoBehaviour
     private AIPath _aiPath;
     private CorridorPositionConstraint _constraint;
 
+    private bool _traverseLink;
+    private Vector3 _linkTarget;
+    private Vector3 _linkEndPos;
+
     private int _slotIndex;
     private Transform _slotTarget;
 
@@ -66,12 +70,34 @@ public class FormationAgent : MonoBehaviour
         _constraint.Initialize(traversal);
     }
 
+    public void SetLinkPosition(Vector3 linkPos, Vector3 endPos)
+    {
+        _traverseLink = true;
+        _slotTarget.position = linkPos;
+        _linkEndPos = endPos;
+    }
+
     private void UpdateSlotPosition()
     {
         if (_formation == null || _slotTarget == null)
             return;
         
-        _slotTarget.position = _formation.GetAgentTargetPosition(this);
+        if (_traverseLink)
+        {
+            float distance = Vector3.Distance(transform.position, _slotTarget.position);
+
+            Debug.Log(_slotTarget.position);
+
+            if (distance <= Formation.LinkDistance)
+            {
+                _traverseLink = false;
+                _aiPath.Teleport(_linkEndPos);
+            }
+
+            return;
+        }
+
+        _slotTarget.position = _currentSlotPos;
     }
 
     public void SetFormation(FormationController formation, int slotIndex)
