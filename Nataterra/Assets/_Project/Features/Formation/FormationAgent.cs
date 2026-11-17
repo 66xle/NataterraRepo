@@ -4,6 +4,14 @@ using Pathfinding;
 
 public class FormationAgent : MonoBehaviour
 {
+    private Vector3 _currentSlotPos;
+    private Vector3 _targetSlotPos;
+    private Vector3 _slotVelocity;
+    private bool _hasSlotPosition;
+
+    public Vector3 CurrentSlotPos => _currentSlotPos;
+    public Vector3 TargetSlotPos => _targetSlotPos;
+
     private FormationController _formation;
     private AIDestinationSetter _destinationSetter;
     private AIPath _aiPath;
@@ -22,10 +30,11 @@ public class FormationAgent : MonoBehaviour
         if (_formation == null || _aiPath == null)
             return;
 
+        _targetSlotPos = _formation.GetSlotPosition(SlotIndex);
+        _currentSlotPos = Vector3.SmoothDamp(_currentSlotPos, _targetSlotPos, ref _slotVelocity, Formation.SlotSmoothTime);
+
         float targetSpeed = _formation.GetAgentSpeed(this);
-
         _currentSpeed = Mathf.MoveTowards(_currentSpeed, targetSpeed, _formation.SpeedResponse * Time.deltaTime);
-
         _aiPath.maxSpeed = _currentSpeed;
     }
 
@@ -65,13 +74,18 @@ public class FormationAgent : MonoBehaviour
         _slotTarget.position = _formation.GetAgentTargetPosition(this);
     }
 
-    public void SetFormation(
-        FormationController formation,
-        int slotIndex
-    )
+    public void SetFormation(FormationController formation, int slotIndex)
     {
         _formation = formation;
         _slotIndex = slotIndex;
+
+        _targetSlotPos = formation.GetSlotPosition(slotIndex);
+
+        if (!_hasSlotPosition)
+        {
+            _currentSlotPos = _targetSlotPos;
+            _hasSlotPosition = true;
+        }
     }
 
     private void OnDestroy()

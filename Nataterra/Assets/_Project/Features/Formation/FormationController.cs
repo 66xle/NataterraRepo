@@ -23,6 +23,7 @@ public class FormationController : MonoBehaviour
     [SerializeField] private float _formationSpeed = 5f;
     [SerializeField] private float _agentSpeed = 5f;
     [SerializeField] private float _nearDestination = 2f;
+    [SerializeField] private float _slotSmoothTime = 0.25f;
 
     [Header("Agent Speed")]
     [Tooltip("How far behind the average position of the other units an agent must be to reach maximum catch-up speed.")]
@@ -90,7 +91,8 @@ public class FormationController : MonoBehaviour
 
     public Action<PlayerID, FormationController, FormationController> OnNearDestination;
 
-
+    
+    public float SlotSmoothTime => _slotSmoothTime;
     public FormationController FormationToMerge => _formationToMerge;
     public int CellIndex => _currentCellIndex;
     public int DestinationCellIndex => _destinationCellIndex;
@@ -204,7 +206,7 @@ public class FormationController : MonoBehaviour
 
     public Vector3 GetAgentTargetPosition(FormationAgent agent)
     {
-        return GetSlotPosition(agent.SlotIndex);
+        return agent.CurrentSlotPos;
     }
 
     public float GetAgentSpeed(FormationAgent agent)
