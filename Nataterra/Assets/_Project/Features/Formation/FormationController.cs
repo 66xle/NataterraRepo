@@ -396,6 +396,8 @@ public class FormationController : MonoBehaviour
         {
             transform.rotation = Quaternion.LookRotation(direction);
         }
+
+        ReassignSlots(true);
     }
 
     private void UpdateFormationRotation()
@@ -417,7 +419,7 @@ public class FormationController : MonoBehaviour
             _rotationSpeed * Time.deltaTime
         );
 
-        UpdateRotationSlotAssignments();
+        //UpdateRotationSlotAssignments();
     }
 
     private void UpdateRotationSlotAssignments()
@@ -484,6 +486,7 @@ public class FormationController : MonoBehaviour
         _lastAssignmentRotation = transform.rotation;
     }
 
+
     private void ReassignSlots(bool force)
     {
         Agents.RemoveAll(agent => agent == null);
@@ -495,6 +498,7 @@ public class FormationController : MonoBehaviour
 
         float[,] costs = new float[count, count];
 
+        // Calculate agent-to-slot distances.
         for (int agentIndex = 0; agentIndex < count; agentIndex++)
         {
             Vector3 agentPosition = Agents[agentIndex].transform.position;
@@ -510,10 +514,92 @@ public class FormationController : MonoBehaviour
             }
         }
 
-        int[] optimalAssignment = HungarianAlgorithm.Solve(costs);
+        int[] assignment = new int[count];
 
+        if (_formationType == FormationType.Grid)
+        {
+            // Sort agents from left to right.
+            List<int> sortedAgents = new();
+
+            for (int i = 0; i < count; i++)
+                sortedAgents.Add(i);
+
+            sortedAgents.Sort((a, b) =>
+            {
+                Vector3 posA = transform.InverseTransformPoint(
+                    Agents[a].transform.position
+                );
+
+                Vector3 posB = transform.InverseTransformPoint(
+                    Agents[b].transform.position
+                );
+
+                return posA.x.CompareTo(posB.x);
+            });
+
+            int columns = Mathf.Max(1, _gridColumns);
+            int agentOffset = 0;
+
+            // Assign agents column by column.
+            for (int column = 0; column < Mathf.Min(columns, count); column++)
+            {
+                List<int> columnAgents = new();
+                List<int> columnSlots = new();
+
+                // Collect slots belonging to this column.
+                for (int slot = column; slot < count; slot += columns)
+                    columnSlots.Add(slot);
+
+                // Take the corresponding number of agents.
+                for (int i = 0; i < columnSlots.Count; i++)
+                {
+                    columnAgents.Add(sortedAgents[agentOffset]);
+                    agentOffset++;
+                }
+
+                // Sort agents front to back within this column.
+                columnAgents.Sort((a, b) =>
+                {
+                    Vector3 posA = transform.InverseTransformPoint(
+                        Agents[a].transform.position
+                    );
+
+                    Vector3 posB = transform.InverseTransformPoint(
+                        Agents[b].transform.position
+                    );
+
+                    return posA.z.CompareTo(posB.z);
+                });
+
+                // Sort slots front to back.
+                columnSlots.Sort((a, b) =>
+                {
+                    Vector3 posA = transform.InverseTransformPoint(
+                        GetSlotPosition(a)
+                    );
+
+                    Vector3 posB = transform.InverseTransformPoint(
+                        GetSlotPosition(b)
+                    );
+
+                    return posA.z.CompareTo(posB.z);
+                });
+
+                // Pair agents with their corresponding slots.
+                for (int i = 0; i < columnAgents.Count; i++)
+                {
+                    assignment[columnAgents[i]] = columnSlots[i];
+                }
+            }
+        }
+        else
+        {
+            // Retain Hungarian assignment for other formation types.
+            assignment = HungarianAlgorithm.Solve(costs);
+        }
+
+        // Calculate current assignment cost.
         float currentCost = 0f;
-
         bool validCurrentAssignment = _hasAssignedSlots;
 
         if (validCurrentAssignment)
@@ -532,27 +618,25 @@ public class FormationController : MonoBehaviour
             }
         }
 
-        float optimalCost = 0f;
+        // Calculate new assignment cost.
+        float newCost = 0f;
 
         for (int i = 0; i < count; i++)
-        {
-            optimalCost += costs[i, optimalAssignment[i]];
-        }
+            newCost += costs[i, assignment[i]];
 
+        // Avoid unnecessary reassignment.
         if (!force && validCurrentAssignment)
         {
-            float improvement = currentCost - optimalCost;
+            float improvement = currentCost - newCost;
 
             if (improvement <= _reassignmentThreshold)
                 return;
         }
 
+        // Apply assignments.
         for (int i = 0; i < count; i++)
         {
-            Agents[i].SetFormation(
-                this,
-                optimalAssignment[i]
-            );
+            Agents[i].SetFormation(this, assignment[i]);
         }
 
         _hasAssignedSlots = true;
