@@ -11,8 +11,10 @@ public enum GameplayState
     CombatPhase,
     DevelopmentPhase,
     VictoryState,
-    Combat,
 
+    Combat,
+    Prep,
+    Waiting,
 }
 
 
@@ -33,16 +35,15 @@ public class GameplayStateFactory
         _states[GameplayState.VictoryState] = new SMM_VictoryState(_content, this);
 
         _states[GameplayState.Combat] = new SMC_CombatState(_content, this);
+        _states[GameplayState.Prep] = new SMC_PrepState(_content, this);
+        _states[GameplayState.Waiting] = new SMC_WaitingState(_content, this);
     }
+
+    #region Map
 
     public GameplayBaseState Map()
     {
         return _states[GameplayState.Map];
-    }
-
-    public GameplayBaseState Combat()
-    {
-        return _states[GameplayState.Combat];
     }
 
     public GameplayBaseState WaitingForTurn()
@@ -74,4 +75,25 @@ public class GameplayStateFactory
     {
         return _states[GameplayState.VictoryState];
     }
+
+    #endregion
+
+    #region Combat
+
+    public GameplayBaseState Combat()
+    {
+        return _states[GameplayState.Combat];
+    }
+
+    public GameplayBaseState Prep()
+    {
+        return _states[GameplayState.Prep];
+    }
+
+    public GameplayBaseState Waiting()
+    {
+        return _states[GameplayState.Waiting];
+    }
+
+    #endregion
 }

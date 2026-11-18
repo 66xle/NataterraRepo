@@ -1,17 +1,20 @@
 using PurrNet;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Unity.VisualScripting;
 
-public class ServerMap
+public class Server
 {
     ServerMapWrapper _map;
+    ServerCombatWrapper _combat;
     GameplaySystem _gs;
 
     private CommandProcessor _commandProcessor = new();
 
-    public void Init(ServerMapWrapper wrapper, GameplaySystem GS)
+    public void Init(ServerMapWrapper map, ServerCombatWrapper combat, GameplaySystem GS)
     {
-        _map = wrapper;
+        _map = map;
+        _combat = combat;
         _gs = GS;
 
         _map.OnVictoryComplete += PlayerVictory;
@@ -27,6 +30,8 @@ public class ServerMap
     {
         _commandProcessor.Process(command);
     }
+
+    #region Map
 
     public void BattleComplete(PlayerID winner, PlayerID loser, int cellIndex)
     {
@@ -77,7 +82,6 @@ public class ServerMap
     {
         return _map.GetPlayerID(faction);
     }
-
 
     public void LoadClientMap(PlayerID id)
     {
@@ -138,5 +142,40 @@ public class ServerMap
     public void AddVictoryCondition(PlayerID player, List<VictoryConditionData> victories)
     {
         _map.AddVictoryCondition(player, victories);
+    }
+
+    #endregion
+
+    
+    public void SetupCombat(PlayerID playerA, PlayerID playerB, List<Group> unitsA, List<Group> unitsB)
+    {
+        // Load scene
+
+
+        // store list of units on server
+        _combat.StorePlayerUnits(playerA, unitsA);
+        //_combat.StorePlayerUnits(playerB, unitsB);
+
+        // wait until player are initialised in scene
+        _combat.SetupClient(playerA);
+        //_combat.SetupClient(playerB);
+
+
+        _gs.CSM.SetupClient(playerA, unitsA, _gs);
+        //_gs.CSM.SetupClient(playerB, unitsB, _gs);
+    }
+
+    public void ClientReady(PlayerID playerID)
+    {
+        _combat.SetPlayerReady(playerID);
+        _gs.CSM.SwitchPlayerState(playerID, GameplayState.Waiting);
+
+        if (_combat.IsAllPlayersReady())
+        {
+            // spawn units
+
+            // initialise combat initiative
+            // Add biome initiative modifiers
+        }
     }
 }

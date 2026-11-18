@@ -8,6 +8,7 @@ public class UnitData : ScriptableObject
     [Header("Info")]
     public UnitType UnitType;
     public GameObject Prefab;
+    public GameObject CombatPrefab;
     public Sprite Sprite;
     public int StartingAvailiableUnits;
 

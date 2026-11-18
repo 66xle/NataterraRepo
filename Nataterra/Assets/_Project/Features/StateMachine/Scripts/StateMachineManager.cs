@@ -17,6 +17,7 @@ public class StateMachineManager : NetworkBehaviour
     [Header("References")]
     public MapStateMachine MapCtx;
     public CombatStateMachine CombatCtx;
+    public GameplaySystem GameplaySystem;
 
     GameplayBaseState _currentState;
     GameplayStateFactory _states;
@@ -25,9 +26,6 @@ public class StateMachineManager : NetworkBehaviour
 
     protected override void OnSpawned(bool asServer)
     {
-        base.OnSpawned();
-
-
         Debug.Log("Setup Subscribe");
 
         if (!asServer)
@@ -61,7 +59,7 @@ public class StateMachineManager : NetworkBehaviour
             Debug.Log($"Base hash: {Hasher.GetStableHashU32(typeof(Base))}");
         }
 
-        await MapCtx.SetupClient(CreateDictDatabase());
+        await MapCtx.SetupClient(CreateDictDatabase(), GameplaySystem);
 
         SetupStateMachine();
         OnPlayerJoin();
@@ -77,15 +75,30 @@ public class StateMachineManager : NetworkBehaviour
         Debug.Log($"Base hash: {Hasher.GetStableHashU32(typeof(UnitType))}");
         Debug.Log($"Base hash: {Hasher.GetStableHashU32(typeof(Base))}");
 
-        List<HexCellState> tempState = new();
+        List<HexCellState> state = new();
 
         MapData mapData = GameManager.Instance.MapData;
         foreach (HexCellData data in mapData.hexCells)
         {
-            tempState.Add(new HexCellState(data));
+            state.Add(new HexCellState(data));
         }
 
-        MapCtx.SetupServer(CreateDictDatabase(), tempState);
+        Dictionary<UnitType, UnitData> dictUnits = CreateDictDatabase();
+
+        GameplaySystem.Setup();
+        MapCtx.SetupGrid(mapData);
+
+        List<FactionData> factionData = GameManager.Instance.ListOfFactions;
+
+        TerrainGridSystem tgs = TerrainGridSystem.instance;
+
+        ServerMapWrapper map = new ServerMapWrapper(state, tgs.cells, mapData.bases, factionData, dictUnits);
+        ServerCombatWrapper combat = new ServerCombatWrapper(dictUnits);
+        Server server = new Server();
+        server.Init(map, combat, GameplaySystem);
+
+        MapCtx.SetupServer(GameplaySystem, server);
+        CombatCtx.SetupServer(GameplaySystem, server);
 
 #if UNITY_EDITOR
         if (ShowCellIndex)
@@ -94,8 +107,6 @@ public class StateMachineManager : NetworkBehaviour
         }
 #endif
     }
-
-
 
     void Update()
     {
@@ -121,7 +132,7 @@ public class StateMachineManager : NetworkBehaviour
         }
     }
 
-    Dictionary<UnitType, UnitData> CreateDictDatabase()
+    protected Dictionary<UnitType, UnitData> CreateDictDatabase()
     {
         Dictionary<UnitType, UnitData> units = new();
 

@@ -12,17 +12,16 @@ public class SMC_CombatState : GameplayBaseState
         InitializeSubState();
     }
 
-    public override void UpdateState()
-    {
-        CheckSwitchState();
-    }
+    public override void UpdateState() { }
 
     public override void FixedUpdateState() { }
     public override void ExitState() { }
 
-    public override void CheckSwitchState()
-    {
+    public override void CheckSwitchState() { }
 
+    public override void InitializeSubState() 
+    {
+        SetSubState(Factory.Prep());
+        CurrentSubState.EnterState();
     }
-    public override void InitializeSubState() { }
 }

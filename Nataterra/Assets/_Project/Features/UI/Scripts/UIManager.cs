@@ -46,6 +46,7 @@ public partial class UIManager : MonoBehaviour
     List<UnitUI> _listOfUnitUI = new();
 
     MapStateMachine MapCtx;
+    CombatStateMachine CombatCtx;
     UnitSelectionRadial _radical;
     List<UnitSelectionIcon> _icons = new();
     List<GameObject> _popups = new();
@@ -53,9 +54,15 @@ public partial class UIManager : MonoBehaviour
     private void Awake()
     {
         InstanceHandler.RegisterInstance(this);
-
-        _radical = UnitSelectionParent.GetComponent<UnitSelectionRadial>();
+        UnitSelectionParent.TryGetComponent<UnitSelectionRadial>(out _radical);
     }
+
+#if UNITY_EDITOR
+    private void Start()
+    {
+        CombatCtx = InstanceHandler.GetInstance<CombatStateMachine>();
+    }
+#endif
 
     private void OnDestroy()
     {
@@ -65,6 +72,7 @@ public partial class UIManager : MonoBehaviour
     public void Setup()
     {
         MapCtx = InstanceHandler.GetInstance<MapStateMachine>();
+        CombatCtx = InstanceHandler.GetInstance<CombatStateMachine>();
     }
 
     #region Units
@@ -259,5 +267,10 @@ public partial class UIManager : MonoBehaviour
         VictoryUI.SetActive(true);
 
         VictoryText.text = $"{victory.Winner} has won. {victory.Title}: {victory.Description}";
+    }
+
+    public void ClientReady()
+    {
+        CombatCtx.ClientReady(CombatCtx.localPlayer.Value);
     }
 }

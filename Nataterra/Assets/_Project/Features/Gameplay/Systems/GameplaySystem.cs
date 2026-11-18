@@ -6,10 +6,12 @@ using TGS;
 public class GameplaySystem : NetworkBehaviour
 {
     public MapStateMachine MSM;
+    public CombatStateMachine CSM;
 
     public UnitSystem UnitSystem { get; private set; }
     public UISystem UISystem { get; private set; }
     public PathSystem PathSystem { get; private set; }
+    public CombatSystem CombatSystem { get; private set; }
 
     public TerrainGridSystem TGS { get; private set; }
 
@@ -22,6 +24,7 @@ public class GameplaySystem : NetworkBehaviour
         UnitSystem = GetComponentInChildren<UnitSystem>();
         UISystem = GetComponentInChildren<UISystem>();
         PathSystem = GetComponentInChildren<PathSystem>();
+        CombatSystem = GetComponentInChildren<CombatSystem>();
     }
 
     public void Setup()

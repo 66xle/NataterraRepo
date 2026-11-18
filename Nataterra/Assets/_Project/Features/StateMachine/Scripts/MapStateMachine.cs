@@ -9,12 +9,12 @@ using UnityEngine;
 public class MapStateMachine : NetworkBehaviour
 {
     [Header("References")]
-    public GameplaySystem GS;
     [SerializeField] LayerMask TerrainLayer;
     public LayerMask UILayer;
 
+    private GameplaySystem _gameplaySystem;
     TerrainGridSystem _tgs;
-    ServerMap _serverMap;
+    Server _server;
     List<HexCellState> _state;
     FactionState _factionState;
     Dictionary<UnitType, UnitData> _dictOfUnits;
@@ -32,6 +32,7 @@ public class MapStateMachine : NetworkBehaviour
 
     List<Unit> _selectedUnits = new();
 
+    public GameplaySystem GS { get { return _gameplaySystem; } }
     public VictoryCondition VictoryCondition { get { return _victory; } set { _victory = value; } }
 
     public Dictionary<UnitType, UnitData> DictOfUnits { get { return _dictOfUnits; } }
@@ -70,19 +71,16 @@ public class MapStateMachine : NetworkBehaviour
 
     #region Setup
 
-    public void SetupServer(Dictionary<UnitType, UnitData> dictUnits, List<HexCellState> state)
+    public void SetupServer(GameplaySystem gs, Server server)
     {
-        MapData mapData = GameManager.Instance.MapData;
-        SetupGrid(mapData);
-
-        SetupServerMap(mapData, state, dictUnits);
-
-        GS.Setup();
+        _gameplaySystem = gs;
+        _server = server;
     }
 
-    public async Task SetupClient(Dictionary<UnitType, UnitData> dictUnits)
+    public async Task SetupClient(Dictionary<UnitType, UnitData> dictUnits, GameplaySystem gs)
     {
         _dictOfUnits = dictUnits;
+        _gameplaySystem = gs;
         _unitObjects = new();
         _formationObjects = new();
 
@@ -119,16 +117,9 @@ public class MapStateMachine : NetworkBehaviour
         await LoadClientMap();
     }
 
-    void SetupServerMap(MapData mapData, List<HexCellState> state, Dictionary<UnitType, UnitData> dictOfUnits)
-    {
-        List<FactionData> factionData = GameManager.Instance.ListOfFactions;
+    
 
-        ServerMapWrapper wrapper = new ServerMapWrapper(state, _tgs.cells, mapData.bases, factionData, dictOfUnits);
-        _serverMap = new ServerMap();
-        _serverMap.Init(wrapper, GS);
-    }
-
-    void SetupGrid(MapData mapData)
+    public void SetupGrid(MapData mapData)
     {
         // Get terrain with layer
         foreach (Terrain terrain in Terrain.activeTerrains)
@@ -169,10 +160,10 @@ public class MapStateMachine : NetworkBehaviour
 
         AssignPlayerToFaction(info.sender);
         client.ID = info.sender;
-        client.MapState = _serverMap.GetMap();
-        client.FactionState = _serverMap.GetFactionState(info.sender);
+        client.MapState = _server.GetMap();
+        client.FactionState = _server.GetFactionState(info.sender);
 
-        _serverMap.AddVictoryCondition(info.sender, GameManager.Instance.ListOfVictoryConditions);
+        _server.AddVictoryCondition(info.sender, GameManager.Instance.ListOfVictoryConditions);
 
 
         return client;
@@ -181,13 +172,13 @@ public class MapStateMachine : NetworkBehaviour
     [ServerRpc]
     async Task LoadClientMap(RPCInfo info = default)
     {
-        _serverMap.LoadClientMap(info.sender);
+        _server.LoadClientMap(info.sender);
     }
 
     [ServerRpc]
     async Task<Base> GetBase(RPCInfo info = default)
     {
-        return _serverMap.GetBase(info.sender);
+        return _server.GetBase(info.sender);
     }
 
     void AssignPlayerToFaction(PlayerID playerID)
@@ -197,7 +188,7 @@ public class MapStateMachine : NetworkBehaviour
 
         Debug.Log($"Player {playerID} Faction: {data.Settings.Faction}");
 
-        _serverMap.AddFaction(playerID, data.Settings.Faction);
+        _server.AddFaction(playerID, data.Settings.Faction);
     }
 
     #endregion
@@ -212,7 +203,7 @@ public class MapStateMachine : NetworkBehaviour
 
         command.PlayerID = info.sender;
 
-        _serverMap.HandleCommand(command);
+        _server.HandleCommand(command);
     }
 
     [TargetRpc]
@@ -225,15 +216,15 @@ public class MapStateMachine : NetworkBehaviour
     [ServerRpc]
     public void ServerBattleComplete(Base winner, Base loser, int cellIndex)
     {
-        PlayerID? winnerID = _serverMap.GetPlayerID(winner);
-        PlayerID? loserID = _serverMap.GetPlayerID(loser);
+        PlayerID? winnerID = _server.GetPlayerID(winner);
+        PlayerID? loserID = _server.GetPlayerID(loser);
         if (loserID == null || winnerID == null)
         {
             Debug.LogError("[MSM] ServerBattleComplete: Cannot find winner/loser ID");
             return;
         }
 
-        List<HexCellState> state = _serverMap.GetMap();
+        List<HexCellState> state = _server.GetMap();
         Dictionary<UnitType, Group> dictGroups = state[cellIndex].DictOfGroups[loserID.Value];
 
         List<string> guids = new();
@@ -246,7 +237,7 @@ public class MapStateMachine : NetworkBehaviour
             }
         }
 
-        _serverMap.BattleComplete(winnerID.Value, loserID.Value, cellIndex);
+        _server.BattleComplete(winnerID.Value, loserID.Value, cellIndex);
         GS.UnitSystem.DestroyUnitObjects(loserID.Value, guids);
     }
 
