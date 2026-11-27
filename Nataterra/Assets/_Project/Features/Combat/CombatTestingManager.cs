@@ -23,7 +23,8 @@ public class CombatTestingManager : StateMachineManager
         if (!asServer)
         {
             SetupClient();
-        }
+            return;
+        } 
 
         ServerSetup();
     }
@@ -34,6 +35,8 @@ public class CombatTestingManager : StateMachineManager
         {
             RegisterType.RegisterEnum<UnitType>();
         }
+
+        CombatCtx.StoreDataOnClient(CreateDictDatabase(), GameplaySystem);
 
         SetupStateMachine();
         if (networkManager.playerCount == 1)

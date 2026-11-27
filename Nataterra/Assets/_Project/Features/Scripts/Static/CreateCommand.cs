@@ -46,4 +46,12 @@ public static class CreateCommand
 
         return command;
     }
+
+    public static AC_ClientReadyCommand ClientReady(Dictionary<string, Group> dictGroups)
+    {
+        AC_ClientReadyCommand command = new AC_ClientReadyCommand();
+        command.DictGroups = dictGroups;
+
+        return command;
+    }
 }

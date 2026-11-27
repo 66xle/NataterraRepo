@@ -1,4 +1,6 @@
 using PurrNet;
+using System;
+using System.Buffers.Text;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Unity.VisualScripting;
@@ -22,8 +24,9 @@ public class Server
 
         _commandProcessor.Register<AC_UnitInitialSpawnCommand>(new AH_UnitHandler(_gs, _map));
         _commandProcessor.Register<AC_UnitMoveCommand>(new AH_UnitHandler(_gs, _map));
-
         _commandProcessor.Register<AC_PhaseEndPhaseCommand>(new AH_PhaseHandler(_gs, _map));
+
+        _commandProcessor.Register<AC_ClientReadyCommand>(new AH_CombatHandler(_gs, _combat));
     }
 
     public void HandleCommand(IActionCommand command)
@@ -149,33 +152,83 @@ public class Server
     
     public void SetupCombat(PlayerID playerA, PlayerID playerB, List<Group> unitsA, List<Group> unitsB)
     {
-        // Load scene
+        GroupPositioningManager manager = InstanceHandler.GetInstance<GroupPositioningManager>();
 
+        ConvertToDictWithID(unitsA, unitsB, out Dictionary<string, Group> dictGroupA, out Dictionary<string, Group> dictGroupB);
 
         // store list of units on server
-        _combat.StorePlayerUnits(playerA, unitsA);
+        _combat.StorePlayerUnits(playerA, dictGroupA);
         //_combat.StorePlayerUnits(playerB, unitsB);
+
+        _combat.StorePlayerGroupPosition(playerA, manager, GroupPosition.A);
 
         // wait until player are initialised in scene
         _combat.SetupClient(playerA);
         //_combat.SetupClient(playerB);
 
-
-        _gs.CSM.SetupClient(playerA, unitsA, _gs);
+        _gs.CSM.SetupClient(playerA, dictGroupA, GroupPosition.A);
         //_gs.CSM.SetupClient(playerB, unitsB, _gs);
+
+        _gs.CSM.SwitchPlayerState(playerA, GameplayState.Prep);
+        //_gs.CSM.SwitchPlayerState(playerB, GameplayState.Prep);
+
+
+        // Load scene
+        // await load scene
+        // await Get Unit position data
+        // assign units
     }
 
-    public void ClientReady(PlayerID playerID)
+    void ConvertToDictWithID(List<Group> unitsA, List<Group> unitsB, out Dictionary<string, Group> dictGroupA, out Dictionary<string, Group> dictGroupB)
     {
-        _combat.SetPlayerReady(playerID);
-        _gs.CSM.SwitchPlayerState(playerID, GameplayState.Waiting);
+        dictGroupA = new();
+        dictGroupB = new();
 
-        if (_combat.IsAllPlayersReady())
+        GroupPositioning groupA = _gs.CSM.GroupPositioningManager.GroupA;
+        GroupPositioning groupB = _gs.CSM.GroupPositioningManager.GroupB;
+
+        foreach (Group group in unitsA) 
         {
-            // spawn units
+            SetupGroups(dictGroupA, unitsA, groupA);
+        }
 
-            // initialise combat initiative
-            // Add biome initiative modifiers
+        foreach (Group group in unitsB)
+        {
+            SetupGroups(dictGroupB, unitsB, groupB);
         }
     }
+
+    void SetupGroups(Dictionary<string, Group> dictGroup, List<Group> groups, GroupPositioning groupPositioning)
+    {
+        foreach (Group group in groups)
+        {
+            dictGroup.Add(Guid.NewGuid().ToString(), group);
+
+            if (group.ListOfUnits.Count > group.MaxGroup)
+            {
+                CreateGroupOverflow(group, dictGroup);
+            }
+        }
+    }
+
+    public void CreateGroupOverflow(Group group, Dictionary<string, Group> dictGroup)
+    {
+        Group newGroup = new();
+
+        while (group.ListOfUnits.Count > group.MaxGroup)
+        {
+            Unit unit = group.ListOfUnits[group.ListOfUnits.Count - 1];
+            group.ListOfUnits.Remove(unit);
+
+            newGroup.ListOfUnits.Add(unit);
+        }
+
+        dictGroup.Add(Guid.NewGuid().ToString(), newGroup);
+
+        if (newGroup.ListOfUnits.Count > newGroup.MaxGroup)
+        {
+            CreateGroupOverflow(newGroup, dictGroup);
+        }
+    }
+
 }

@@ -271,6 +271,6 @@ public partial class UIManager : MonoBehaviour
 
     public void ClientReady()
     {
-        CombatCtx.ClientReady(CombatCtx.localPlayer.Value);
+        CombatCtx.OnClientReady?.Invoke();
     }
 }

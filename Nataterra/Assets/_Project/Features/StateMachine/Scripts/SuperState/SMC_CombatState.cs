@@ -21,7 +21,7 @@ public class SMC_CombatState : GameplayBaseState
 
     public override void InitializeSubState() 
     {
-        SetSubState(Factory.Prep());
+        SetSubState(Factory.Waiting());
         CurrentSubState.EnterState();
     }
 }

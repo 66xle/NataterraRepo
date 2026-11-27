@@ -5,44 +5,72 @@ using UnityEngine;
 
 public class CombatStateMachine : NetworkBehaviour
 {
-    List<Group> _listOfGroups;
-
     GameplaySystem _gameplaySystem;
     Server _server;
 
+    Dictionary<UnitType, UnitData> _dictOfUnits;
+
+    public GroupPosition GroupPosition { get; private set; }
+
     public GameplaySystem GS { get { return _gameplaySystem; } }
-    public List<Group> ListOfGroups { get { return _listOfGroups; } }
+    public Dictionary<string, Group> DictGroup { get; private set; }
+
+    public GroupPositioningManager GroupPositioningManager { get; private set; }
+    public GroupPositioning GroupPositioning { get; private set; }
+
 
     public Action<GameplayState> SwitchState;
     public Action<Group, string> OnAssignGroup;
+    public Action OnClientReady;
 
     private void Awake()
     {
         InstanceHandler.RegisterInstance(this);
     }
 
-    [TargetRpc]
-    public void SetupClient(PlayerID playerID, List<Group> groups, GameplaySystem gameplaySystem)
+    [ServerRpc]
+    public void SendCommandToServer(IActionCommand command, RPCInfo info = default)
     {
-        _listOfGroups = groups;
-        _gameplaySystem = gameplaySystem;
+        if (command == null)
+            return;
+
+        command.PlayerID = info.sender;
+
+        _server.HandleCommand(command);
+    }
+
+    public void StoreDataOnClient(Dictionary<UnitType, UnitData> dictUnits, GameplaySystem gs)
+    {
+        _dictOfUnits = dictUnits;
+        _gameplaySystem = gs;
+    }
+
+    [TargetRpc]
+    public void SetupClient(PlayerID playerID, Dictionary<string, Group> groups, GroupPosition groupPosition)
+    {
+        if (!isHost)
+            GroupPositioningManager = InstanceHandler.GetInstance<GroupPositioningManager>();
+
+        DictGroup = groups;
+        GroupPosition = groupPosition;
+        GroupPositioning = GroupPositioningManager.GetGroupPositioning(groupPosition);
     }
 
     public void SetupServer(GameplaySystem gameplaySystem, Server server)
     {
         _gameplaySystem = gameplaySystem;
         _server = server;
-    }
-
-    [ServerRpc]
-    public void ClientReady(PlayerID playerID)
-    {
-        _server.ClientReady(playerID);
+        GroupPositioningManager = InstanceHandler.GetInstance<GroupPositioningManager>();
     }
 
     [TargetRpc]
     public void SwitchPlayerState(PlayerID playerID, GameplayState state)
     {
         SwitchState?.Invoke(state);
+    }
+
+    public GameObject GetUnitPrefab(UnitType type)
+    {
+        return _dictOfUnits[type].CombatPrefab;
     }
 }

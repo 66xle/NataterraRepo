@@ -1,10 +1,13 @@
 using PurrNet;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class ServerCombatWrapper 
 {
-    Dictionary<PlayerID, List<Group>> _dictGroup; 
+    Dictionary<(PlayerID, string), Group> _dictGroup; 
+    Dictionary<PlayerID, List<string>> _dictPlayerGroup; 
+    Dictionary<PlayerID, GroupPositioning> _dictGroupPositioning; 
 
     Dictionary<UnitType, UnitData> _dictUnitData;
     Dictionary<PlayerID, bool> _clientReady;
@@ -15,9 +18,12 @@ public class ServerCombatWrapper
     public ServerCombatWrapper(Dictionary<UnitType, UnitData> dictUnitData)
     {
         _dictUnitData = dictUnitData;
-        _dictGroup = new();
         _clientReady = new();
         _queue = new();
+
+        _dictGroup = new();
+        _dictPlayerGroup = new();
+        _dictGroupPositioning = new();
     }
 
     public void SetupClient(PlayerID playerID)
@@ -26,9 +32,89 @@ public class ServerCombatWrapper
         _queue.Add(playerID);
     }
 
-    public void SetPlayerReady(PlayerID playerID)
+    public void SetPlayerReady(PlayerID playerID, Dictionary<string, Group> dictGroup)
     {
         _clientReady[playerID] = true;
+
+        _dictPlayerGroup.Add(playerID, new());
+        foreach(string guid in dictGroup.Keys)
+        {
+            _dictPlayerGroup[playerID].Add(guid);
+        }
+    }
+
+    public void GetPlayerGroups(out List<Group> groupA, out List<Group> groupB)
+    {
+        groupA = new();
+        groupB = new();
+
+        List<PlayerID> ids = _dictPlayerGroup.Keys.ToList();
+        PlayerID playerA = ids[0];
+        PlayerID playerB = ids[0];
+        //PlayerID playerB = ids[1];
+
+        foreach (string guid in _dictPlayerGroup[playerA])
+        {
+            groupA.Add(_dictGroup[(playerA, guid)]);
+        }
+
+        foreach (string guid in _dictPlayerGroup[playerB])
+        {
+            groupB.Add(_dictGroup[(playerB, guid)]);
+        }
+    }
+
+    public void GetPlayerGroupData(out List<GroupData> groupDataA, out List<GroupData> groupDataB)
+    {
+        List<PlayerID> ids = _dictPlayerGroup.Keys.ToList();
+        PlayerID playerA = ids[0];
+        PlayerID playerB = ids[0];
+        //PlayerID playerB = ids[1];
+
+        DetermineMeleeRangedGroups(playerA, out List<Group> meleeA, out List<Group> rangedA);
+        DetermineMeleeRangedGroups(playerB, out List<Group> meleeB, out List<Group> rangedB);
+
+        groupDataA = CreateGroupData(playerA, meleeA, rangedA);
+        groupDataB = CreateGroupData(playerB, meleeB, rangedB);
+    }
+
+    void DetermineMeleeRangedGroups(PlayerID playerID, out List<Group> melee, out List<Group> ranged)
+    {
+        melee = new();
+        ranged = new();
+
+        foreach (string guid in _dictPlayerGroup[playerID])
+        {
+            Group group = _dictGroup[(playerID, guid)];
+            if (group.IsMelee)
+            {
+                melee.Add(group);
+                continue;
+            }
+
+            ranged.Add(group);
+        }
+    }
+
+    List<GroupData> CreateGroupData(PlayerID playerID, List<Group> melee, List<Group> ranged)
+    {
+        GroupPositioning groupPositioning = _dictGroupPositioning[playerID];
+
+        List<Vector3> meleePositons = groupPositioning.GenerateRow(melee.Count, false);
+        List<Vector3> rangedPositions = groupPositioning.GenerateRow(ranged.Count, true);
+
+        List<GroupData> groupData = new List<GroupData>();
+        for (int i = 0; i < melee.Count; i++)
+        {
+            groupData.Add(new(melee[i].GroupType, meleePositons[i]));
+        }
+
+        for (int i = 0; i < ranged.Count; i++)
+        {
+            groupData.Add(new(ranged[i].GroupType, rangedPositions[i]));
+        }
+
+        return groupData;
     }
 
     public bool IsAllPlayersReady()
@@ -47,8 +133,16 @@ public class ServerCombatWrapper
         return _dictUnitData[type].CombatPrefab;
     }
 
-    public void StorePlayerUnits(PlayerID playerID, List<Group> units)
+    public void StorePlayerUnits(PlayerID playerID, Dictionary<string, Group> dictGroups)
     {
-        _dictGroup.Add(playerID, units);
+        foreach (string guid in dictGroups.Keys)
+        {
+            _dictGroup.Add((playerID, guid), dictGroups[guid]);
+        }
+    }
+
+    public void StorePlayerGroupPosition(PlayerID playerID, GroupPositioningManager manager, GroupPosition groupPosition)
+    {
+        _dictGroupPositioning.Add(playerID, manager.GetGroupPositioning(groupPosition));
     }
 }

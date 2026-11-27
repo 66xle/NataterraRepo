@@ -1,8 +1,14 @@
+using System.Buffers.Text;
 using System.Collections.Generic;
 using UnityEngine;
 
 public class SMC_PrepState : GameplayBaseState
 {
+    Dictionary<string, Group> DictGroupAssigned = new();
+    Dictionary<string, Group> DictGroupBench = new();
+    int currentMelee;
+    int currentRanged;
+
     public SMC_PrepState(StateMachineManager context, GameplayStateFactory combatStateFactory) : base(context, combatStateFactory)
     {
 
@@ -12,8 +18,14 @@ public class SMC_PrepState : GameplayBaseState
     {
         Debug.Log("Entered Prep State");
 
+        currentMelee = 0;
+        currentRanged = 0;
+
         CombatCtx.SwitchState += SwitchState;
         CombatCtx.OnAssignGroup += AssignGroup;
+        CombatCtx.OnClientReady += ClientReady;
+
+        SetupGroups();
     }
 
     public override void UpdateState() { }
@@ -23,6 +35,7 @@ public class SMC_PrepState : GameplayBaseState
     {
         CombatCtx.SwitchState -= SwitchState;
         CombatCtx.OnAssignGroup -= AssignGroup;
+        CombatCtx.OnClientReady -= ClientReady;
     }
 
     public override void CheckSwitchState() { }
@@ -33,6 +46,34 @@ public class SMC_PrepState : GameplayBaseState
     {
         SwitchState(Factory.Waiting());
     }
+
+    void ClientReady()
+    {
+        CombatCtx.SendCommandToServer(CreateCommand.ClientReady(DictGroupAssigned));
+    }
+
+    void SetupGroups()
+    {
+        foreach (string guid in CombatCtx.DictGroup.Keys)
+        {
+            Group group = CombatCtx.DictGroup[guid];
+
+            if (group.IsMelee && currentMelee < CombatCtx.GroupPositioning.MeleeSlots)
+            {
+                currentMelee++;
+                DictGroupAssigned.Add(guid, group);
+            } 
+            else if (!group.IsMelee && currentRanged < CombatCtx.GroupPositioning.RangedSlots)
+            {
+                currentRanged++;
+                DictGroupAssigned.Add(guid, group);
+            }
+
+            DictGroupBench.Add(guid, group);
+        }
+    }
+
+
 
     void AssignGroup(Group group, string position)
     {

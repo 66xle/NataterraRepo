@@ -18,6 +18,7 @@ public class Unit
     public int Movement { get; private set; }
 
     public bool IsFlying { get; private set; }
+    public bool IsMelee { get; private set; }
 
     public Unit(UnitData data, int cellOrigin)
     {
@@ -32,6 +33,7 @@ public class Unit
         Movement = data.Movement;
 
         IsFlying = data.IsFlying;
+        IsMelee = data.IsMelee;
 
         CellOrigin = cellOrigin;
         CurrentMovement = Movement;
@@ -50,6 +52,7 @@ public class Unit
         Movement = unit.Movement;
 
         IsFlying = unit.IsFlying;
+        IsMelee = unit.IsMelee;
 
         CellOrigin = unit.CellOrigin;
         CurrentMovement = unit.CurrentMovement;

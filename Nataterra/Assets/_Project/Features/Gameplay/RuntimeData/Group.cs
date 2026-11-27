@@ -6,6 +6,14 @@ using UnityEngine;
 public class Group : IPackedAuto
 {
     public List<Unit> ListOfUnits;
+    public bool IsMelee => ListOfUnits[0].IsMelee;
+    public int MaxGroup => ListOfUnits[0].Group;
+    public UnitType GroupType => ListOfUnits[0].UnitType;
+
+    public Group() 
+    { 
+        ListOfUnits = new List<Unit>();
+    }
 
     public Group(Unit unit)
     {
@@ -20,5 +28,20 @@ public class Group : IPackedAuto
         {
             ListOfUnits.Add(new Unit(unit));
         }
+    }
+
+    public Group CreateGroupOverflow()
+    {
+        Group group = new();
+
+        while (ListOfUnits.Count > MaxGroup)
+        {
+            Unit unit = ListOfUnits[ListOfUnits.Count - 1];
+            ListOfUnits.Remove(unit);
+
+            group.ListOfUnits.Add(unit);
+        }
+
+        return group;
     }
 }

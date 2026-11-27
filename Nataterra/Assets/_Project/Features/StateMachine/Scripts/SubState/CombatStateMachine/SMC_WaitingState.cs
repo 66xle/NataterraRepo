@@ -28,6 +28,13 @@ public class SMC_WaitingState : GameplayBaseState
 
     void SwitchState(GameplayState state)
     {
-
+        switch (state)
+        {
+            case GameplayState.Prep:
+                SwitchState(Factory.Prep());
+                return;
+            default:
+                return;
+        }
     }
 }

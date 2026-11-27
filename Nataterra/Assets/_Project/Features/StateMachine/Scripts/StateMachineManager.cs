@@ -59,7 +59,10 @@ public class StateMachineManager : NetworkBehaviour
             Debug.Log($"Base hash: {Hasher.GetStableHashU32(typeof(Base))}");
         }
 
-        await MapCtx.SetupClient(CreateDictDatabase(), GameplaySystem);
+        var dictUnits = CreateDictDatabase();
+
+        await MapCtx.SetupClient(dictUnits, GameplaySystem);
+        CombatCtx.StoreDataOnClient(dictUnits, GameplaySystem);
 
         SetupStateMachine();
         OnPlayerJoin();

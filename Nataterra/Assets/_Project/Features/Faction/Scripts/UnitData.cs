@@ -27,4 +27,5 @@ public class UnitData : ScriptableObject
 
     [Header("Traits")]
     public bool IsFlying;
+    public bool IsMelee;
 }
