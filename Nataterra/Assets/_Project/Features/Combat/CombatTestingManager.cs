@@ -37,6 +37,7 @@ public class CombatTestingManager : StateMachineManager
         }
 
         CombatCtx.StoreDataOnClient(CreateDictDatabase(), GameplaySystem);
+        CombatCtx.GS.UISystem.SetupTest();
 
         SetupStateMachine();
         if (networkManager.playerCount == 1)

@@ -13,6 +13,8 @@ public class ServerCombatWrapper
     Dictionary<PlayerID, bool> _clientReady;
     List<PlayerID> _queue;
 
+    
+
     public PlayerID GetCurrentPlayer { get { return _queue[0]; } }
 
     public ServerCombatWrapper(Dictionary<UnitType, UnitData> dictUnitData)
@@ -69,7 +71,6 @@ public class ServerCombatWrapper
         List<PlayerID> ids = _dictPlayerGroup.Keys.ToList();
         PlayerID playerA = ids[0];
         PlayerID playerB = ids[0];
-        //PlayerID playerB = ids[1];
 
         DetermineMeleeRangedGroups(playerA, out List<Group> meleeA, out List<Group> rangedA);
         DetermineMeleeRangedGroups(playerB, out List<Group> meleeB, out List<Group> rangedB);

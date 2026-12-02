@@ -34,6 +34,10 @@ public partial class UIManager : MonoBehaviour
     [SerializeField] Button Faction2Button;
     [SerializeField] TMP_Text Faction2Text;
 
+    [Header("Initiative")]
+    [SerializeField] GameObject UnitInitiativeUI;
+    [SerializeField] Transform UnitInitiativeParent;
+
     [Header("Victory")]
     [SerializeField] GameObject VictoryUI;
     [SerializeField] TMP_Text VictoryText;
@@ -50,6 +54,8 @@ public partial class UIManager : MonoBehaviour
     UnitSelectionRadial _radical;
     List<UnitSelectionIcon> _icons = new();
     List<GameObject> _popups = new();
+
+    List<GameObject> _unitInitiativeUI = new();
 
     private void Awake()
     {
@@ -269,8 +275,20 @@ public partial class UIManager : MonoBehaviour
         VictoryText.text = $"{victory.Winner} has won. {victory.Title}: {victory.Description}";
     }
 
+
     public void ClientReady()
     {
         CombatCtx.OnClientReady?.Invoke();
+    }
+
+    public void ShowInitiativeUI(List<Group> groups)
+    {
+        foreach (Group group in groups)
+        {
+            GameObject unitInitiative = Instantiate(UnitInitiativeUI, UnitInitiativeParent);
+            _unitInitiativeUI.Add(unitInitiative);
+
+            unitInitiative.GetComponent<UnitInitiativeUI>().SetData(DictUnitTextures[group.GroupType], group.Initiative.ToString());
+        }
     }
 }

@@ -158,16 +158,17 @@ public class Server
 
         // store list of units on server
         _combat.StorePlayerUnits(playerA, dictGroupA);
-        //_combat.StorePlayerUnits(playerB, unitsB);
+        //_combat.StorePlayerUnits(playerB, dictGroupB);
 
         _combat.StorePlayerGroupPosition(playerA, manager, GroupPosition.A);
+        //_combat.StorePlayerGroupPosition(playerB, manager, GroupPosition.B);
 
         // wait until player are initialised in scene
         _combat.SetupClient(playerA);
         //_combat.SetupClient(playerB);
 
         _gs.CSM.SetupClient(playerA, dictGroupA, GroupPosition.A);
-        //_gs.CSM.SetupClient(playerB, unitsB, _gs);
+        //_gs.CSM.SetupClient(playerB, dictGroupB, GroupPosition.B);
 
         _gs.CSM.SwitchPlayerState(playerA, GameplayState.Prep);
         //_gs.CSM.SwitchPlayerState(playerB, GameplayState.Prep);
@@ -187,15 +188,8 @@ public class Server
         GroupPositioning groupA = _gs.CSM.GroupPositioningManager.GroupA;
         GroupPositioning groupB = _gs.CSM.GroupPositioningManager.GroupB;
 
-        foreach (Group group in unitsA) 
-        {
-            SetupGroups(dictGroupA, unitsA, groupA);
-        }
-
-        foreach (Group group in unitsB)
-        {
-            SetupGroups(dictGroupB, unitsB, groupB);
-        }
+        SetupGroups(dictGroupA, unitsA, groupA);
+        SetupGroups(dictGroupB, unitsB, groupB);
     }
 
     void SetupGroups(Dictionary<string, Group> dictGroup, List<Group> groups, GroupPositioning groupPositioning)

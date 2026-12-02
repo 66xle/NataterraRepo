@@ -10,6 +10,8 @@ public class Group : IPackedAuto
     public int MaxGroup => ListOfUnits[0].Group;
     public UnitType GroupType => ListOfUnits[0].UnitType;
 
+    public int Initiative => ListOfUnits[0].Initiative;
+
     public Group() 
     { 
         ListOfUnits = new List<Unit>();

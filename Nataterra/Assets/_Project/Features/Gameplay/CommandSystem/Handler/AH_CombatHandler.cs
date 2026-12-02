@@ -37,14 +37,24 @@ public class AH_CombatHandler : IActionHandler<AC_ClientReadyCommand>
             _combat.GetPlayerGroups(out List<Group> groupA, out List<Group> groupB);
 
             // spawn units on client
-            _combat.GetPlayerGroupData(out List<GroupData> groupDataA, out List<GroupData> groupDataB);
-            _gs.CombatSystem.SpawnUnitsToAll(groupDataA, groupDataB);
-            
+            //_combat.GetPlayerGroupData(out List<GroupData> groupDataA, out List<GroupData> groupDataB);
+            //_gs.CombatSystem.SpawnUnitsToAll(groupDataA, groupDataB);
+
+            List<Group> sortedInitiative = SortGroupInitiative(groupA, groupB);
+            _gs.UISystem.ShowInitiativeUIToAll(sortedInitiative);
 
             // initialise combat initiative
             // Add biome initiative modifiers
         }
     }
+                                                                 
+    List<Group> SortGroupInitiative(List<Group> groupA, List<Group> groupB)
+    {
+        List<Group> sortedList = new(groupA);
+        sortedList.AddRange(groupB);
 
-    
+        sortedList.Sort((a, b) => b.Initiative.CompareTo(a.Initiative));
+
+        return sortedList;
+    }
 }

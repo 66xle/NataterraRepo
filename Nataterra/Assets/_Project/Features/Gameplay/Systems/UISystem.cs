@@ -40,6 +40,13 @@ public class UISystem : NetworkBehaviour
         }
     }
 
+#if UNITY_EDITOR
+    public void SetupTest()
+    {
+        _uiManager = InstanceHandler.GetInstance<UIManager>();
+    }
+#endif
+
     [TargetRpc]
     public void ResourceUpdateClientUI(PlayerID playerID)
     {
@@ -162,5 +169,11 @@ public class UISystem : NetworkBehaviour
     public void ShowVictoryUI(VictoryCondition victory)
     {
         _uiManager.ShowVictoryUI(victory);
+    }
+
+    [ObserversRpc]
+    public void ShowInitiativeUIToAll(List<Group> groups)
+    {
+        _uiManager.ShowInitiativeUI(groups);
     }
 }
