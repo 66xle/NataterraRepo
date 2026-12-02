@@ -150,11 +150,16 @@ public class Server
     #endregion
 
     
-    public void SetupCombat(PlayerID playerA, PlayerID playerB, List<Group> unitsA, List<Group> unitsB)
+    public void SetupCombat(PlayerID playerA, PlayerID playerB, List<Group> unitsA, List<Group> unitsB, Biome biome)
     {
+        _combat.SetBiome(biome);
+
         GroupPositioningManager manager = InstanceHandler.GetInstance<GroupPositioningManager>();
 
         ConvertToDictWithID(unitsA, unitsB, out Dictionary<string, Group> dictGroupA, out Dictionary<string, Group> dictGroupB);
+
+        _combat.StorePlayerFaction(playerA, _map.GetFaction(playerA));
+        //_combat.StorePlayerFaction(playerB, _map.GetFaction(playerB));
 
         // store list of units on server
         _combat.StorePlayerUnits(playerA, dictGroupA);

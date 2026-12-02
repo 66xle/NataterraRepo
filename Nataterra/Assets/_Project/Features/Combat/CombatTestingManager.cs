@@ -10,6 +10,7 @@ public class CombatTestingManager : StateMachineManager
 {
     public List<UnitData> playerAUnits;
     public List<UnitData> playerBUnits;
+    public Biome biome;
 
     GameplayBaseState _currentState;
     GameplayStateFactory _states;
@@ -34,6 +35,7 @@ public class CombatTestingManager : StateMachineManager
         if (!isHost)
         {
             RegisterType.RegisterEnum<UnitType>();
+            RegisterType.RegisterEnum<Base>();
         }
 
         CombatCtx.StoreDataOnClient(CreateDictDatabase(), GameplaySystem);
@@ -55,7 +57,9 @@ public class CombatTestingManager : StateMachineManager
         List<Group> unitsA = GetUnits(playerAUnits);
         List<Group> unitsB = GetUnits(playerBUnits);
 
-        _server.SetupCombat(playerA, playerB, unitsA, unitsB);
+        _server.AddFaction(playerA, Base.Beasts);
+
+        _server.SetupCombat(playerA, playerB, unitsA, unitsB, biome);
     }
 
     void ServerSetup()
@@ -63,11 +67,12 @@ public class CombatTestingManager : StateMachineManager
         Debug.Log("Server Setup");
 
         RegisterType.RegisterEnum<UnitType>();
+        RegisterType.RegisterEnum<Base>();
 
         GameplaySystem.Setup();
 
         ServerMapWrapper map = new(null, null, null, new(), null);
-        ServerCombatWrapper combat = new ServerCombatWrapper(CreateDictDatabase());
+        ServerCombatWrapper combat = new ServerCombatWrapper(CreateDictDatabase(), CreateEssenceDatabase(), CreateCombatBiomeDatabase());
         _server = new Server();
         _server.Init(map, combat, GameplaySystem);
 

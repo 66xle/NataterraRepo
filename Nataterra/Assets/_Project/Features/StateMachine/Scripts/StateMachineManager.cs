@@ -96,7 +96,7 @@ public class StateMachineManager : NetworkBehaviour
         TerrainGridSystem tgs = TerrainGridSystem.instance;
 
         ServerMapWrapper map = new ServerMapWrapper(state, tgs.cells, mapData.bases, factionData, dictUnits);
-        ServerCombatWrapper combat = new ServerCombatWrapper(dictUnits);
+        ServerCombatWrapper combat = new ServerCombatWrapper(dictUnits, CreateEssenceDatabase(), CreateCombatBiomeDatabase());
         Server server = new Server();
         server.Init(map, combat, GameplaySystem);
 
@@ -150,6 +150,41 @@ public class StateMachineManager : NetworkBehaviour
         }
 
         return units;
+    }
+
+    protected Dictionary<Base, List<Essence>> CreateEssenceDatabase()
+    {
+        Dictionary<Base, List<Essence>> dictFactionEssence = new();
+
+        List<FactionData> listOfFactions = GameManager.Instance.ListOfFactions;
+
+        foreach (FactionData faction in listOfFactions)
+        {
+            dictFactionEssence.Add(faction.Settings.Faction, faction.Settings.Essences);
+        }
+
+        return dictFactionEssence;
+    }
+
+    protected Dictionary<Biome, List<BiomeData>> CreateCombatBiomeDatabase()
+    {
+        Dictionary<Biome, List<BiomeData>> dictBiomeData = new();
+
+        List<BiomeData> listOfBiomeData = GameManager.Instance.ListOfBiomeData;
+
+        foreach (BiomeData data in listOfBiomeData)
+        {
+            if (dictBiomeData.ContainsKey(data.Biome))
+            {
+                dictBiomeData[data.Biome].Add(data);
+            }
+            else
+            {
+                dictBiomeData.Add(data.Biome, new() { data });
+            }
+        }
+
+        return dictBiomeData;
     }
 
 #if UNITY_EDITOR

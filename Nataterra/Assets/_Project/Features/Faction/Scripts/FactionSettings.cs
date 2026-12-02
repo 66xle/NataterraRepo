@@ -8,4 +8,5 @@ public class FactionSettings
     public Base Faction;
     public UnitType WorkerUnit;
     public List<UnitType> StartingUnits;
+    public List<Essence> Essences;
 }

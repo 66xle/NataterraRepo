@@ -174,6 +174,15 @@ public class UISystem : NetworkBehaviour
     [ObserversRpc]
     public void ShowInitiativeUIToAll(List<Group> groups)
     {
+        _gs.AddEventQueue(() => ShowInitiativeUI(groups));
+    }
+
+    async void ShowInitiativeUI(List<Group> groups)
+    {
         _uiManager.ShowInitiativeUI(groups);
+
+        await Task.Delay(100);
+
+        _gs.RemoveEventQueue();
     }
 }

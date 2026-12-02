@@ -246,6 +246,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: c6587a99116ae17409cbafcf1e8de62c, type: 2}
   - {fileID: 11400000, guid: c6587a99116ae17409cbafcf1e8de62c, type: 2}
   playerBUnits: []
+  biome: 1
 --- !u!1 &156886539
 GameObject:
   m_ObjectHideFlags: 0
@@ -291,6 +292,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: f88616fb5e630de42accfac0b3e4ae49, type: 2}
   - {fileID: 11400000, guid: e0c677f8d8bfa8f4b87057598200321e, type: 2}
   listOfVictoryConditions: []
+  listOfBiomeData:
+  - {fileID: 11400000, guid: 41588acba9977af4fb58a9a33d264561, type: 2}
 --- !u!4 &156886541
 Transform:
   m_ObjectHideFlags: 0

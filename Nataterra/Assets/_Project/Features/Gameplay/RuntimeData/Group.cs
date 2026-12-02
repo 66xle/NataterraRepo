@@ -10,6 +10,10 @@ public class Group : IPackedAuto
     public int MaxGroup => ListOfUnits[0].Group;
     public UnitType GroupType => ListOfUnits[0].UnitType;
 
+
+    public int Attack => ListOfUnits[0].Attack;
+    public int Armour => ListOfUnits[0].Armour;
+    public int Health => ListOfUnits[0].Health;
     public int Initiative => ListOfUnits[0].Initiative;
 
     public Group() 

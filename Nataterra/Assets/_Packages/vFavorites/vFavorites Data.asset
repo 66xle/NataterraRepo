@@ -93,24 +93,24 @@ MonoBehaviour:
     _id: 1044667138
   - items:
     - globalId:
-        globalObjectIdString: GlobalObjectId_V1-1-f627d81b1e616d143aac05a391727637-102900000-0
+        globalObjectIdString: GlobalObjectId_V1-1-b4b506bf33068824cbdb22137bcb48d5-102900000-0
       _typeString: UnityEditor.DefaultAsset, UnityEditor.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
-      _obj: {fileID: 102900000, guid: f627d81b1e616d143aac05a391727637, type: 3}
+      _obj: {fileID: 102900000, guid: b4b506bf33068824cbdb22137bcb48d5, type: 3}
       isSceneGameObject: 0
       isFolder: 1
       isAsset: 0
-      _id: 1055826298
+      _id: 1062403712
     - globalId:
-        globalObjectIdString: GlobalObjectId_V1-1-b6ad794cd1c70b248aa417b21034400e-6562541755985119412-0
-      _typeString: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0,
+        globalObjectIdString: GlobalObjectId_V1-1-e838aeceb9b4e344085eebbd6acee8ae-102900000-0
+      _typeString: UnityEditor.DefaultAsset, UnityEditor.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
-      _obj: {fileID: 6562541755985119412, guid: b6ad794cd1c70b248aa417b21034400e, type: 3}
+      _obj: {fileID: 102900000, guid: e838aeceb9b4e344085eebbd6acee8ae, type: 3}
       isSceneGameObject: 0
-      isFolder: 0
-      isAsset: 1
-      _id: 1052824034
-    name: Page 3
+      isFolder: 1
+      isAsset: 0
+      _id: 1045392794
+    name: Faction
     _id: 1040655273
   - items: []
     name: Page 4

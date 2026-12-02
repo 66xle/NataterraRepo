@@ -127,7 +127,7 @@ GameObject:
   - component: {fileID: 3671582335572671142}
   - component: {fileID: 3067496360927318245}
   m_Layer: 0
-  m_Name: Beast Unit 1
+  m_Name: Old Beast Unit
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

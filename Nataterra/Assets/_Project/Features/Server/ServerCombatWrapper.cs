@@ -13,16 +13,27 @@ public class ServerCombatWrapper
     Dictionary<PlayerID, bool> _clientReady;
     List<PlayerID> _queue;
 
-    
+    Dictionary<PlayerID, Base> _dictFaction;
 
+    List<UnitGroup> _groupInitiative;
+
+    Dictionary<Base, List<Essence>> _dictFactionEssence;
+    Dictionary<Biome, List<BiomeData>> _dictBiomeData;
+
+    public Biome Biome { get; private set; }
     public PlayerID GetCurrentPlayer { get { return _queue[0]; } }
 
-    public ServerCombatWrapper(Dictionary<UnitType, UnitData> dictUnitData)
+    public ServerCombatWrapper(Dictionary<UnitType, UnitData> dictUnitData, Dictionary<Base, List<Essence>> dictFactionEssence, Dictionary<Biome, List<BiomeData>> dictBiomeData)
     {
         _dictUnitData = dictUnitData;
+        _dictFactionEssence = dictFactionEssence;
+        _dictBiomeData = dictBiomeData;
+
         _clientReady = new();
         _queue = new();
+        _groupInitiative = new();
 
+        _dictFaction = new();
         _dictGroup = new();
         _dictPlayerGroup = new();
         _dictGroupPositioning = new();
@@ -145,5 +156,44 @@ public class ServerCombatWrapper
     public void StorePlayerGroupPosition(PlayerID playerID, GroupPositioningManager manager, GroupPosition groupPosition)
     {
         _dictGroupPositioning.Add(playerID, manager.GetGroupPositioning(groupPosition));
+    }
+
+
+    public void StorePlayerFaction(PlayerID playerID, Base faction)
+    {
+        _dictFaction.Add(playerID, faction);
+    }
+
+
+
+    public void StoreGroupInitiative(List<Group> groups)
+    {
+        foreach (Group group in groups)
+        {
+            UnitGroup unitGroup = new(group);
+            _groupInitiative.Add(unitGroup);
+        }
+    }
+
+    public void SetBiome(Biome biome)
+    {
+        Biome = biome;
+    }
+
+    public int GetBiomeModifier(Base faction)
+    {
+        List<BiomeData> biomeDatas = _dictBiomeData[Biome];
+        BiomeData data = biomeDatas[Random.Range(0, biomeDatas.Count - 1)];
+
+        int count = 0;
+        foreach (Essence essence in _dictFactionEssence[faction])
+        {
+            if (data.Essences.Contains(essence))
+            {
+                count++;
+            }
+        }
+
+        return count;
     }
 }

@@ -175,7 +175,7 @@ public class ServerMapWrapper
 
         // Reduce avaliable units
         if (_phaseState == GameplayState.DevelopmentPhase)
-            _factionState[GetUnitFaction(type)].CurrentUnitAvaliable[type]--;
+            _factionState[BaseHelper.GetUnitFaction(type)].CurrentUnitAvaliable[type]--;
 
         UnitData unitData = GetUnitData(type);
 
@@ -469,21 +469,6 @@ public class ServerMapWrapper
                 return (Base)i;
         }
 
-        return Base.None;
-    }
-
-
-    private Base GetUnitFaction(UnitType type)
-    {
-        int index = (int)type;
-
-        if (index >= 100 && index < 200)
-            return Base.Beasts;
-        else if (index >= 200 && index < 300)
-            return Base.Velathi;
-
-
-        Debug.Log($"ServerMapWrapper: GetUnitFaction(): Base not found for {type}");
         return Base.None;
     }
 

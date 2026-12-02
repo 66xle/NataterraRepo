@@ -10,6 +10,7 @@ public class GameManager : Singleton<GameManager>
     [SerializeField] string jsonFileName;
     [SerializeField] List<FactionData> listOfFactions;
     [SerializeField] List<VictoryConditionData> listOfVictoryConditions;
+    [SerializeField] List<BiomeData> listOfBiomeData;
 
 
     MapData _mapData;
@@ -17,6 +18,9 @@ public class GameManager : Singleton<GameManager>
     public MapData MapData { get { return _mapData; } }
     public List<FactionData> ListOfFactions { get { return listOfFactions; } }
     public List<VictoryConditionData> ListOfVictoryConditions { get { return listOfVictoryConditions; } }
+    public List<BiomeData> ListOfBiomeData { get { return listOfBiomeData; } }
+    
+
 
 
     private void Start()

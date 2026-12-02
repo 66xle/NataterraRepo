@@ -16,6 +16,7 @@ MonoBehaviour:
     Faction: 1
     WorkerUnit: 200
     StartingUnits: c8000000c8000000c8000000
+    Essences: 0300000005000000
   ListOfUnits:
   - {fileID: 11400000, guid: f3454bd6da45a464b97befbb88ef192b, type: 2}
   - {fileID: 11400000, guid: 3d489f3a798ad0c4a8c78682665cb251, type: 2}
