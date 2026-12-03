@@ -201,7 +201,7 @@ public class Server
     {
         foreach (Group group in groups)
         {
-            dictGroup.Add(Guid.NewGuid().ToString(), group);
+            dictGroup.Add(group.GUID, group);
 
             if (group.ListOfUnits.Count > group.MaxGroup)
             {
@@ -222,7 +222,7 @@ public class Server
             newGroup.ListOfUnits.Add(unit);
         }
 
-        dictGroup.Add(Guid.NewGuid().ToString(), newGroup);
+        dictGroup.Add(newGroup.GUID, newGroup);
 
         if (newGroup.ListOfUnits.Count > newGroup.MaxGroup)
         {

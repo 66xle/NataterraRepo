@@ -5,11 +5,15 @@ using static UnityEngine.Rendering.DebugUI;
 
 public struct GroupData
 {
+    public string GUID;
+    public int UnitAmount;
     public UnitType UnitType;
     public Vector3 Position;
 
-    public GroupData(UnitType unitType, Vector3 position)
+    public GroupData(string guid, int unitAmount, UnitType unitType, Vector3 position)
     {
+        GUID = guid;
+        UnitAmount = unitAmount;
         UnitType = unitType;
         Position = position;
     }
@@ -39,23 +43,35 @@ public class AH_CombatHandler : IActionHandler<AC_ClientReadyCommand>
 
             // spawn units on client
             _combat.GetPlayerGroupData(out List<GroupData> groupDataA, out List<GroupData> groupDataB);
+
+            groupB.Clear();
+            groupDataB.Clear();
+            int bonusInitiativeB = 0;
+
+
             _gs.CombatSystem.SpawnUnitsToAll(groupDataA, groupDataB);
 
 
             List<Group> sortedInitiative = SortGroupInitiative(groupA, groupB);
             _gs.UISystem.ShowInitiativeUIToAll(sortedInitiative);
-
             _combat.StoreGroupInitiative(sortedInitiative);
 
 
             Base factionA = GetGroupFaction(groupA);
-            Base factionB = GetGroupFaction(groupB);
-            int bonusInitiativeA = _combat.GetBiomeModifier(factionA);
-            int bonusInitiativeB = _combat.GetBiomeModifier(factionB);
+            //Base factionB = GetGroupFaction(groupB);
 
-            sortedInitiative = SortGroupInitiative(groupA, groupB, bonusInitiativeA, bonusInitiativeB);
+            BiomeData biomeData = _combat.DrawBiomeData();
+            int bonusInitiativeA = _combat.GetBiomeModifier(biomeData, factionA);
+            //int bonusInitiativeB = _combat.GetBiomeModifier(biomeData, factionB);
 
-            _combat.StoreGroupInitiative(sortedInitiative);
+            SetBonusInitiative(groupA, bonusInitiativeA);
+            SetBonusInitiative(groupB, bonusInitiativeB);
+
+            List<Group> sortedBonusInitiative = SortGroupInitiative(groupA, groupB);
+            _combat.StoreGroupInitiative(sortedBonusInitiative);
+
+            _gs.UISystem.ShowBiomeUIToAll(biomeData.Name, biomeData.Effect, biomeData.Essences[0], biomeData.Essences[1]);
+            _gs.UISystem.ShowInitiativeUIToAll(sortedBonusInitiative);
         }
     }
                   
@@ -66,15 +82,23 @@ public class AH_CombatHandler : IActionHandler<AC_ClientReadyCommand>
         return BaseHelper.GetUnitFaction(unitType);
     }
 
-    List<Group> SortGroupInitiative(List<Group> groupA, List<Group> groupB, int bonusInitiativeA = 0, int bonusInitiativeB = 0)
+    void SetBonusInitiative(List<Group> groups, int bonus)
+    {
+        foreach (Group group in groups)
+        {
+            group.SetBonusInitiative(bonus);
+        }
+    }
+
+    List<Group> SortGroupInitiative(List<Group> groupA, List<Group> groupB)
     {
         List<Group> sortedList = new(groupA);
         sortedList.AddRange(groupB);
 
         sortedList.Sort((a, b) =>
         {
-            int initiativeA = a.Initiative + (groupA.Contains(a) ? bonusInitiativeA : bonusInitiativeB);
-            int initiativeB = b.Initiative + (groupA.Contains(b) ? bonusInitiativeA : bonusInitiativeB);
+            int initiativeA = a.Initiative + a.BonusInitiative;
+            int initiativeB = b.Initiative + b.BonusInitiative;
 
             return initiativeB.CompareTo(initiativeA);
         });

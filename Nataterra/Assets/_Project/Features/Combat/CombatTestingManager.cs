@@ -36,6 +36,7 @@ public class CombatTestingManager : StateMachineManager
         {
             RegisterType.RegisterEnum<UnitType>();
             RegisterType.RegisterEnum<Base>();
+            RegisterType.RegisterEnum<Essence>();
         }
 
         CombatCtx.StoreDataOnClient(CreateDictDatabase(), GameplaySystem);
@@ -68,6 +69,7 @@ public class CombatTestingManager : StateMachineManager
 
         RegisterType.RegisterEnum<UnitType>();
         RegisterType.RegisterEnum<Base>();
+        RegisterType.RegisterEnum<Essence>();
 
         GameplaySystem.Setup();
 

@@ -1,10 +1,14 @@
 using PurrNet.Packing;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
 
 public class Group : IPackedAuto
 {
+    public string GUID { get; private set; }
+    public int BonusInitiative { get; private set; }
+
     public List<Unit> ListOfUnits;
     public bool IsMelee => ListOfUnits[0].IsMelee;
     public int MaxGroup => ListOfUnits[0].Group;
@@ -19,16 +23,20 @@ public class Group : IPackedAuto
     public Group() 
     { 
         ListOfUnits = new List<Unit>();
+        GUID = Guid.NewGuid().ToString();
     }
 
     public Group(Unit unit)
     {
         ListOfUnits = new List<Unit>() { unit };
+        GUID = Guid.NewGuid().ToString();
     }
 
     public Group(Group group)
     {
         ListOfUnits = new();
+        GUID = group.GUID;
+        BonusInitiative = group.BonusInitiative;
 
         foreach (Unit unit in group.ListOfUnits)
         {
@@ -36,18 +44,8 @@ public class Group : IPackedAuto
         }
     }
 
-    public Group CreateGroupOverflow()
+    public void SetBonusInitiative(int bonus)
     {
-        Group group = new();
-
-        while (ListOfUnits.Count > MaxGroup)
-        {
-            Unit unit = ListOfUnits[ListOfUnits.Count - 1];
-            ListOfUnits.Remove(unit);
-
-            group.ListOfUnits.Add(unit);
-        }
-
-        return group;
+        BonusInitiative = bonus;
     }
 }

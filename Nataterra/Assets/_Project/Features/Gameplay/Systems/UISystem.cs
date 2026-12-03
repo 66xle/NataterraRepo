@@ -181,7 +181,20 @@ public class UISystem : NetworkBehaviour
     {
         _uiManager.ShowInitiativeUI(groups);
 
-        await Task.Delay(100);
+        await Task.Delay(1000);
+
+        _gs.RemoveEventQueue();
+    }
+
+    [ObserversRpc]
+    public void ShowBiomeUIToAll(string name, string effect, Essence e1, Essence e2)
+    {
+        _gs.AddEventQueue(() => ShowBiomeUI(name, effect, e1, e2));
+    }
+
+    async void ShowBiomeUI(string name, string effect, Essence e1, Essence e2)
+    {
+        await _uiManager.ShowBiomeUI(name, effect, e1, e2);
 
         _gs.RemoveEventQueue();
     }

@@ -118,12 +118,12 @@ public class ServerCombatWrapper
         List<GroupData> groupData = new List<GroupData>();
         for (int i = 0; i < melee.Count; i++)
         {
-            groupData.Add(new(melee[i].GroupType, meleePositons[i]));
+            groupData.Add(new(melee[i].GUID, melee[i].ListOfUnits.Count(), melee[i].GroupType, meleePositons[i]));
         }
 
         for (int i = 0; i < ranged.Count; i++)
         {
-            groupData.Add(new(ranged[i].GroupType, rangedPositions[i]));
+            groupData.Add(new(ranged[i].GUID, ranged[i].ListOfUnits.Count(), ranged[i].GroupType, rangedPositions[i]));
         }
 
         return groupData;
@@ -180,11 +180,16 @@ public class ServerCombatWrapper
         Biome = biome;
     }
 
-    public int GetBiomeModifier(Base faction)
+    public BiomeData DrawBiomeData()
     {
         List<BiomeData> biomeDatas = _dictBiomeData[Biome];
         BiomeData data = biomeDatas[Random.Range(0, biomeDatas.Count - 1)];
 
+        return data;
+    }
+
+    public int GetBiomeModifier(BiomeData data, Base faction)
+    {
         int count = 0;
         foreach (Essence essence in _dictFactionEssence[faction])
         {

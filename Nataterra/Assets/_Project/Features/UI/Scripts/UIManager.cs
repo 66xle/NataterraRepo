@@ -38,6 +38,9 @@ public partial class UIManager : MonoBehaviour
     [SerializeField] GameObject UnitInitiativeUI;
     [SerializeField] Transform UnitInitiativeParent;
 
+    [Header("Biome")]
+    [SerializeField] BiomeUI BiomeUI;
+
     [Header("Victory")]
     [SerializeField] GameObject VictoryUI;
     [SerializeField] TMP_Text VictoryText;
@@ -283,12 +286,33 @@ public partial class UIManager : MonoBehaviour
 
     public void ShowInitiativeUI(List<Group> groups)
     {
+        ClearInitiativeUI();
+
         foreach (Group group in groups)
         {
             GameObject unitInitiative = Instantiate(UnitInitiativeUI, UnitInitiativeParent);
             _unitInitiativeUI.Add(unitInitiative);
 
-            unitInitiative.GetComponent<UnitInitiativeUI>().SetData(DictUnitTextures[group.GroupType], group.Initiative.ToString());
+            unitInitiative.GetComponent<UnitInitiativeUI>().SetData(DictUnitTextures[group.GroupType], (group.Initiative + group.BonusInitiative).ToString());
         }
+    }
+
+    public void ClearInitiativeUI()
+    {
+        foreach (GameObject gameObj in _unitInitiativeUI)
+        {
+            Destroy(gameObj);
+        }
+    }
+
+    public async Task ShowBiomeUI(string name, string effect, Essence e1, Essence e2)
+    {
+        BiomeUI.gameObject.SetActive(true);
+
+        BiomeUI.SetData(name, effect, e1, e2);
+
+        await Task.Delay(1500);
+
+        BiomeUI.gameObject.SetActive(false);
     }
 }
