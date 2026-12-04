@@ -5,13 +5,15 @@ using static UnityEngine.Rendering.DebugUI;
 
 public struct GroupData
 {
+    public PlayerID PlayerID;
     public string GUID;
     public int UnitAmount;
     public UnitType UnitType;
     public Vector3 Position;
 
-    public GroupData(string guid, int unitAmount, UnitType unitType, Vector3 position)
+    public GroupData(PlayerID playerID, string guid, int unitAmount, UnitType unitType, Vector3 position)
     {
+        PlayerID = playerID;
         GUID = guid;
         UnitAmount = unitAmount;
         UnitType = unitType;
@@ -54,7 +56,6 @@ public class AH_CombatHandler : IActionHandler<AC_ClientReadyCommand>
 
             List<Group> sortedInitiative = SortGroupInitiative(groupA, groupB);
             _gs.UISystem.ShowInitiativeUIToAll(sortedInitiative);
-            _combat.StoreGroupInitiative(sortedInitiative);
 
 
             Base factionA = GetGroupFaction(groupA);
@@ -72,6 +73,10 @@ public class AH_CombatHandler : IActionHandler<AC_ClientReadyCommand>
 
             _gs.UISystem.ShowBiomeUIToAll(biomeData.Name, biomeData.Effect, biomeData.Essences[0], biomeData.Essences[1]);
             _gs.UISystem.ShowInitiativeUIToAll(sortedBonusInitiative);
+
+            UnitGroup group = _combat.GetNextGroupInitiative();
+            _gs.CSM.SetUnitGroup(group.PlayerID, new() { group.GUID });
+            _gs.CSM.SwitchPlayerState(group.PlayerID, GameplayState.Play);
         }
     }
                   

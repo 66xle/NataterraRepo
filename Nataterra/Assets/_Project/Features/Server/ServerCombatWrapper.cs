@@ -13,9 +13,9 @@ public class ServerCombatWrapper
     Dictionary<PlayerID, bool> _clientReady;
     List<PlayerID> _queue;
 
-    Dictionary<PlayerID, Base> _dictFaction;
+    Dictionary<Base, PlayerID> _dictFaction;
 
-    List<UnitGroup> _groupInitiative;
+    Queue<UnitGroup> _groupInitiative;
 
     Dictionary<Base, List<Essence>> _dictFactionEssence;
     Dictionary<Biome, List<BiomeData>> _dictBiomeData;
@@ -118,12 +118,12 @@ public class ServerCombatWrapper
         List<GroupData> groupData = new List<GroupData>();
         for (int i = 0; i < melee.Count; i++)
         {
-            groupData.Add(new(melee[i].GUID, melee[i].ListOfUnits.Count(), melee[i].GroupType, meleePositons[i]));
+            groupData.Add(new(playerID, melee[i].GUID, melee[i].ListOfUnits.Count(), melee[i].GroupType, meleePositons[i]));
         }
 
         for (int i = 0; i < ranged.Count; i++)
         {
-            groupData.Add(new(ranged[i].GUID, ranged[i].ListOfUnits.Count(), ranged[i].GroupType, rangedPositions[i]));
+            groupData.Add(new(playerID, ranged[i].GUID, ranged[i].ListOfUnits.Count(), ranged[i].GroupType, rangedPositions[i]));
         }
 
         return groupData;
@@ -161,18 +161,29 @@ public class ServerCombatWrapper
 
     public void StorePlayerFaction(PlayerID playerID, Base faction)
     {
-        _dictFaction.Add(playerID, faction);
+        _dictFaction.Add(faction, playerID);
     }
 
 
 
     public void StoreGroupInitiative(List<Group> groups)
     {
+        _groupInitiative.Clear();
+
         foreach (Group group in groups)
         {
-            UnitGroup unitGroup = new(group);
-            _groupInitiative.Add(unitGroup);
+            Base faction = BaseHelper.GetUnitFaction(group.GroupType);
+            UnitGroup unitGroup = new(_dictFaction[faction], group);
+            _groupInitiative.Enqueue(unitGroup);
         }
+    }
+
+    public UnitGroup GetNextGroupInitiative()
+    {
+        UnitGroup group = _groupInitiative.Dequeue();
+        _groupInitiative.Enqueue(group);
+
+        return group;
     }
 
     public void SetBiome(Biome biome)

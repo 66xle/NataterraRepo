@@ -54,9 +54,9 @@ public class SMC_PrepState : GameplayBaseState
 
     void SetupGroups()
     {
-        foreach (string guid in CombatCtx.DictGroup.Keys)
+        foreach (string guid in CombatCtx.DictGroupPrep.Keys)
         {
-            Group group = CombatCtx.DictGroup[guid];
+            Group group = CombatCtx.DictGroupPrep[guid];
 
             if (group.IsMelee && currentMelee < CombatCtx.GroupPositioning.MeleeSlots)
             {

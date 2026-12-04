@@ -9,12 +9,14 @@ public class CombatStateMachine : NetworkBehaviour
     Server _server;
 
     Dictionary<UnitType, UnitData> _dictOfUnits;
-    Dictionary<string, CombatUnit> _dictCombatUnits;
+    Dictionary<string, UnitGroup> _dictUnitGroups;
+
+    public List<UnitGroup> PlayUnitGroups { get; private set; }
 
     public GroupPosition GroupPosition { get; private set; }
 
     public GameplaySystem GS { get { return _gameplaySystem; } }
-    public Dictionary<string, Group> DictGroup { get; private set; }
+    public Dictionary<string, Group> DictGroupPrep { get; private set; }
 
     public GroupPositioningManager GroupPositioningManager { get; private set; }
     public GroupPositioning GroupPositioning { get; private set; }
@@ -44,6 +46,7 @@ public class CombatStateMachine : NetworkBehaviour
     {
         _dictOfUnits = dictUnits;
         _gameplaySystem = gs;
+        PlayUnitGroups = new();
     }
 
     [TargetRpc]
@@ -52,8 +55,8 @@ public class CombatStateMachine : NetworkBehaviour
         if (!isHost)
             GroupPositioningManager = InstanceHandler.GetInstance<GroupPositioningManager>();
 
-        _dictCombatUnits = new();
-        DictGroup = groups;
+        _dictUnitGroups = new();
+        DictGroupPrep = groups;
         GroupPosition = groupPosition;
         GroupPositioning = GroupPositioningManager.GetGroupPositioning(groupPosition);
     }
@@ -71,6 +74,17 @@ public class CombatStateMachine : NetworkBehaviour
         SwitchState?.Invoke(state);
     }
 
+    [TargetRpc]
+    public void SetUnitGroup(PlayerID playerID, List<string> guids)
+    {
+        PlayUnitGroups.Clear();
+
+        foreach (string guid in guids)
+        {
+            PlayUnitGroups.Add(_dictUnitGroups[guid]);
+        }
+    }
+
     public GameObject GetUnitPrefab(UnitType type)
     {
         return _dictOfUnits[type].CombatPrefab;
@@ -81,8 +95,8 @@ public class CombatStateMachine : NetworkBehaviour
         return _dictOfUnits[type];
     }
 
-    public void AddCombatUnit(string guid, CombatUnit unit)
+    public void AddUnitGroup(string guid, UnitGroup unit)
     {
-        _dictCombatUnits.Add(guid, unit);
+        _dictUnitGroups.Add(guid, unit);
     }
 }

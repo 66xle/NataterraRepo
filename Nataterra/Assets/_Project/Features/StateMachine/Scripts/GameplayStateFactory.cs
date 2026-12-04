@@ -15,6 +15,8 @@ public enum GameplayState
     Combat,
     Prep,
     Waiting,
+    Play,
+    Action
 }
 
 
@@ -37,6 +39,8 @@ public class GameplayStateFactory
         _states[GameplayState.Combat] = new SMC_CombatState(_content, this);
         _states[GameplayState.Prep] = new SMC_PrepState(_content, this);
         _states[GameplayState.Waiting] = new SMC_WaitingState(_content, this);
+        _states[GameplayState.Play] = new SMC_PlayState(_content, this);
+        _states[GameplayState.Action] = new SMC_ActionState(_content, this);
     }
 
     #region Map
@@ -93,6 +97,16 @@ public class GameplayStateFactory
     public GameplayBaseState Waiting()
     {
         return _states[GameplayState.Waiting];
+    }
+
+    public GameplayBaseState Play()
+    {
+        return _states[GameplayState.Play];
+    }
+
+    public GameplayBaseState Action()
+    {
+        return _states[GameplayState.Action];
     }
 
     #endregion
