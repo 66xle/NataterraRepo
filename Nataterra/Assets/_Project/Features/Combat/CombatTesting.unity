@@ -242,10 +242,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: f3708edfa8d94d74ab9747d4f630d738, type: 2}
   - {fileID: 11400000, guid: c6587a99116ae17409cbafcf1e8de62c, type: 2}
   - {fileID: 11400000, guid: c6587a99116ae17409cbafcf1e8de62c, type: 2}
-  - {fileID: 11400000, guid: c6587a99116ae17409cbafcf1e8de62c, type: 2}
-  - {fileID: 11400000, guid: c6587a99116ae17409cbafcf1e8de62c, type: 2}
-  - {fileID: 11400000, guid: c6587a99116ae17409cbafcf1e8de62c, type: 2}
-  playerBUnits: []
+  playerBUnits:
+  - {fileID: 11400000, guid: f3454bd6da45a464b97befbb88ef192b, type: 2}
+  - {fileID: 11400000, guid: 3d489f3a798ad0c4a8c78682665cb251, type: 2}
+  - {fileID: 11400000, guid: 3d489f3a798ad0c4a8c78682665cb251, type: 2}
   biome: 1
 --- !u!1 &156886539
 GameObject:
