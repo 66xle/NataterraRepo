@@ -1,11 +1,12 @@
 using PurrNet;
 using System.Collections.Generic;
 using System.Linq;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class ServerCombatWrapper 
 {
-    Dictionary<(PlayerID, string), Group> _dictGroup; 
+    Dictionary<string, Group> _dictGroup;
     Dictionary<PlayerID, List<string>> _dictPlayerGroup; 
     Dictionary<PlayerID, GroupPositioning> _dictGroupPositioning; 
 
@@ -68,12 +69,12 @@ public class ServerCombatWrapper
 
         foreach (string guid in _dictPlayerGroup[playerA])
         {
-            groupA.Add(_dictGroup[(playerA, guid)]);
+            groupA.Add(_dictGroup[guid]);
         }
 
         foreach (string guid in _dictPlayerGroup[playerB])
         {
-            groupB.Add(_dictGroup[(playerB, guid)]);
+            groupB.Add(_dictGroup[guid]);
         }
     }
 
@@ -97,7 +98,7 @@ public class ServerCombatWrapper
 
         foreach (string guid in _dictPlayerGroup[playerID])
         {
-            Group group = _dictGroup[(playerID, guid)];
+            Group group = _dictGroup[guid];
             if (group.IsMelee)
             {
                 melee.Add(group);
@@ -149,7 +150,7 @@ public class ServerCombatWrapper
     {
         foreach (string guid in dictGroups.Keys)
         {
-            _dictGroup.Add((playerID, guid), dictGroups[guid]);
+            _dictGroup.Add(guid, dictGroups[guid]);
         }
     }
 
@@ -212,4 +213,5 @@ public class ServerCombatWrapper
 
         return count;
     }
+
 }

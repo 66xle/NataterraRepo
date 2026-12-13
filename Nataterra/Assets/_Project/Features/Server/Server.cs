@@ -149,7 +149,8 @@ public class Server
 
     #endregion
 
-    
+    #region Combat
+
     public void SetupCombat(PlayerID playerA, PlayerID playerB, List<Group> unitsA, List<Group> unitsB, Biome biome)
     {
         _combat.SetBiome(biome);
@@ -210,7 +211,7 @@ public class Server
         }
     }
 
-    public void CreateGroupOverflow(Group group, Dictionary<string, Group> dictGroup)
+    void CreateGroupOverflow(Group group, Dictionary<string, Group> dictGroup)
     {
         Group newGroup = new();
 
@@ -230,4 +231,5 @@ public class Server
         }
     }
 
+    #endregion
 }

@@ -81,7 +81,7 @@ public class AH_CombatHandler : IActionHandler<AC_ClientReadyCommand>
     }
                   
 
-    public Base GetGroupFaction(List<Group> groups)
+    Base GetGroupFaction(List<Group> groups)
     {
         UnitType unitType = groups[0].GroupType;
         return BaseHelper.GetUnitFaction(unitType);
