@@ -22,7 +22,7 @@ public struct GroupData
 }
 
 
-public class AH_CombatHandler : IActionHandler<AC_ClientReadyCommand>, IActionHandler<AC_AttackGroupCommand>, IActionHandler<AC_SupportGroupCommand>
+public class AH_CombatHandler : IActionHandler<AC_ClientReadyCommand>, IActionHandler<AC_AttackGroupCommand>, IActionHandler<AC_SupportGroupCommand>, IActionHandler<AC_EndRoundCommand>
 {
     GameplaySystem _gs;
     ServerCombatWrapper _combat;
@@ -76,9 +76,7 @@ public class AH_CombatHandler : IActionHandler<AC_ClientReadyCommand>, IActionHa
             _gs.SetUnitGroupChanges(changes);
             _gs.UISystem.UpdateUnitGroupUIToAll(changes);
 
-            UnitGroup group = _combat.GetNextGroupInitiative();
-            _gs.CSM.SetUnitGroup(group.PlayerID, new() { group.GUID });
-            _gs.CSM.SwitchPlayerState(group.PlayerID, GameplayState.Play);
+            NextGroupInitiative();
         }
     }
                   
@@ -121,6 +119,10 @@ public class AH_CombatHandler : IActionHandler<AC_ClientReadyCommand>, IActionHa
         var changes = _combat.GetUnitGroupChanges();
         _gs.SetUnitGroupChanges(changes);
         _gs.UISystem.UpdateUnitGroupUIToAll(changes);
+
+        _gs.CSM.SwitchPlayerState(command.PlayerID, GameplayState.Waiting);
+
+        NextGroupInitiative();
     }
 
     public void Handle(AC_SupportGroupCommand command)
@@ -130,5 +132,55 @@ public class AH_CombatHandler : IActionHandler<AC_ClientReadyCommand>, IActionHa
         var changes = _combat.GetUnitGroupChanges();
         _gs.SetUnitGroupChanges(changes);
         _gs.UISystem.UpdateUnitGroupUIToAll(changes);
+
+        _gs.CSM.SwitchPlayerState(command.PlayerID, GameplayState.Waiting);
+
+        NextGroupInitiative();
+    }
+
+    void NextGroupInitiative()
+    {
+        if (_combat.IsInitiativeQueueDone())
+        {
+            _gs.UISystem.ShowEndRoundUIToAll();
+            return;
+        }
+
+        UnitGroup group = _combat.GetNextGroupInitiative();
+        Debug.Log("Initiative: " + group.Initiative);
+
+        _gs.CSM.SetUnitGroup(group.PlayerID, new() { group.GUID });
+        _gs.CSM.SwitchPlayerState(group.PlayerID, GameplayState.Play);
+    }
+
+    public void Handle(AC_EndRoundCommand command)
+    {
+        _combat.SetPlayerEndRound(command.PlayerID, command.IsContinue);
+
+        if (_combat.HasAllPlayersEndRound())
+        {
+            _combat.GetPlayerIDs(out PlayerID playerA, out PlayerID playerB);
+            _combat.GetPlayerEndRoundIsContinue(out bool continueA, out bool continueB);
+            _combat.ResetEndRound();
+
+            if (continueA && !continueB)
+            {
+                // A backstab
+            }
+            else if (!continueA && continueB)
+            {
+                // B backstab
+            }
+            else if (continueA && continueB)
+            {
+                // reset queue
+                _combat.ResetGroupInitiative();
+                NextGroupInitiative();
+            }
+            else
+            {
+                // retreat no backstab
+            }
+        }
     }
 }

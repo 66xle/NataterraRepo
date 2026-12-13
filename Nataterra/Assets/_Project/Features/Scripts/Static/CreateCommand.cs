@@ -71,4 +71,11 @@ public static class CreateCommand
         command.IsAttack = attack;
         return command;
     }
+
+    public static AC_EndRoundCommand EndRound(bool isContinue)
+    {
+        AC_EndRoundCommand command = new AC_EndRoundCommand();
+        command.IsContinue = isContinue;
+        return command;
+    }
 }

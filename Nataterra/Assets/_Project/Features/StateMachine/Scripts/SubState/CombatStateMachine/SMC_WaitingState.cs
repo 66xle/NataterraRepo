@@ -12,6 +12,7 @@ public class SMC_WaitingState : GameplayBaseState
         Debug.Log("Entered Waiting State");
 
         CombatCtx.SwitchState += SwitchState;
+        CombatCtx.OnEndRoundReady += EndRound;
     }
 
     public override void UpdateState() { }
@@ -20,6 +21,7 @@ public class SMC_WaitingState : GameplayBaseState
     public override void ExitState()
     {
         CombatCtx.SwitchState -= SwitchState;
+        CombatCtx.OnEndRoundReady -= EndRound;
     }
 
     public override void CheckSwitchState() { }
@@ -37,7 +39,14 @@ public class SMC_WaitingState : GameplayBaseState
                 SwitchState(Factory.Play());
                 return;
             default:
+                Debug.LogError("State not found");
                 return;
         }
+    }
+
+    void EndRound(bool isContinue)
+    {
+        var command = CreateCommand.EndRound(isContinue);
+        CombatCtx.SendCommandToServer(command);
     }
 }

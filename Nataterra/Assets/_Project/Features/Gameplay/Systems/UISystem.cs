@@ -211,4 +211,10 @@ public class UISystem : NetworkBehaviour
             group.UpdateUI(unit);
         }
     }
+
+    [ObserversRpc]
+    public void ShowEndRoundUIToAll()
+    {
+        _uiManager.ShowEndRoundUI();
+    }
 }

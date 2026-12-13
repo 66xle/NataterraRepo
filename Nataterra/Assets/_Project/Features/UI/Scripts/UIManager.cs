@@ -45,6 +45,9 @@ public partial class UIManager : MonoBehaviour
     [SerializeField] GameObject VictoryUI;
     [SerializeField] TMP_Text VictoryText;
 
+    [Header("End Round")]
+    [SerializeField] GameObject EndRoundUI;
+
     [AlchemySerializeField, NonSerialized]
     public Dictionary<UnitType, Sprite> DictUnitTextures = new();
 
@@ -304,6 +307,7 @@ public partial class UIManager : MonoBehaviour
             Destroy(gameObj);
         }
     }
+    
 
     public async Task ShowBiomeUI(string name, string effect, Essence e1, Essence e2)
     {
@@ -314,5 +318,17 @@ public partial class UIManager : MonoBehaviour
         await Task.Delay(1500);
 
         BiomeUI.gameObject.SetActive(false);
+    }
+
+
+    public void ShowEndRoundUI()
+    {
+        EndRoundUI.SetActive(true);
+    }
+
+    public void EndRoundReady(bool isContinue)
+    {
+        CombatCtx.OnEndRoundReady?.Invoke(isContinue);
+        EndRoundUI.SetActive(false);
     }
 }

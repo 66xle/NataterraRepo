@@ -27,6 +27,7 @@ public class CombatStateMachine : NetworkBehaviour
     public Action<GameplayState> SwitchState;
     public Action<Group, string> OnAssignGroup;
     public Action OnClientReady;
+    public Action<bool> OnEndRoundReady;
 
     private void Awake()
     {

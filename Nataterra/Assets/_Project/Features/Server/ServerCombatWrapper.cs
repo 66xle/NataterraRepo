@@ -21,11 +21,12 @@ public class ServerCombatWrapper
 
     Dictionary<UnitType, UnitData> _dictUnitData;
     Dictionary<PlayerID, bool> _clientReady;
-    List<PlayerID> _queue;
+    Dictionary<PlayerID, bool> _endRoundReady;
 
     Dictionary<Base, PlayerID> _dictFaction;
 
     Queue<UnitGroup> _groupInitiative;
+    Queue<UnitGroup> _groupInitiativeActed;
 
     Dictionary<Base, List<Essence>> _dictFactionEssence;
     Dictionary<Biome, List<BiomeData>> _dictBiomeData;
@@ -33,7 +34,6 @@ public class ServerCombatWrapper
     List<UnitGroupChange> _listGroupChanges;
 
     public Biome Biome { get; private set; }
-    public PlayerID GetCurrentPlayer { get { return _queue[0]; } }
 
     public ServerCombatWrapper(Dictionary<UnitType, UnitData> dictUnitData, Dictionary<Base, List<Essence>> dictFactionEssence, Dictionary<Biome, List<BiomeData>> dictBiomeData)
     {
@@ -42,8 +42,9 @@ public class ServerCombatWrapper
         _dictBiomeData = dictBiomeData;
 
         _clientReady = new();
-        _queue = new();
+        _endRoundReady = new();
         _groupInitiative = new();
+        _groupInitiativeActed = new();
 
         _dictUnitGroup = new();
         _dictFaction = new();
@@ -55,7 +56,6 @@ public class ServerCombatWrapper
     public void SetupClient(PlayerID playerID)
     {
         _clientReady.Add(playerID, false);
-        _queue.Add(playerID);
     }
 
     public void SetPlayerReady(PlayerID playerID, Dictionary<string, Group> dictGroup)
@@ -69,15 +69,59 @@ public class ServerCombatWrapper
         }
     }
 
+    public bool IsAllPlayersReady()
+    {
+        foreach (bool value in _clientReady.Values)
+        {
+            if (!value) return false;
+        }
+
+        return true;
+    }
+
+    public void SetPlayerEndRound(PlayerID playerID, bool isContinue)
+    {
+        if (_endRoundReady.ContainsKey(playerID))
+        {
+            Debug.LogError("SetPlayerEndRound: Already contains player key");
+            return;
+        }
+
+        _endRoundReady.Add(playerID, isContinue);
+    }
+
+    public void GetPlayerEndRoundIsContinue(out bool continueA, out bool continueB)
+    {
+        GetPlayerIDs(out PlayerID playerA, out PlayerID playerB);
+
+        continueA = _endRoundReady[playerA];
+        continueB = _endRoundReady[playerB];
+    }
+
+    public bool HasAllPlayersEndRound()
+    {
+        return _dictPlayerGroup.Count == _endRoundReady.Count;
+    }
+
+    public void ResetEndRound()
+    {
+        _endRoundReady.Clear();
+    }
+
+
+    public void GetPlayerIDs(out PlayerID playerA, out PlayerID playerB)
+    {
+        List<PlayerID> ids = _dictPlayerGroup.Keys.ToList();
+        playerA = ids[0];
+        playerB = ids[0];
+    }
+
     public void GetPlayerGroups(out List<UnitGroup> groupA, out List<UnitGroup> groupB)
     {
         groupA = new();
         groupB = new();
 
-        List<PlayerID> ids = _dictPlayerGroup.Keys.ToList();
-        PlayerID playerA = ids[0];
-        PlayerID playerB = ids[0];
-        //PlayerID playerB = ids[1];
+        GetPlayerIDs(out PlayerID playerA, out PlayerID playerB);
 
         foreach (string guid in _dictPlayerGroup[playerA])
         {
@@ -92,9 +136,7 @@ public class ServerCombatWrapper
 
     public void GetPlayerGroupData(out List<GroupData> groupDataA, out List<GroupData> groupDataB)
     {
-        List<PlayerID> ids = _dictPlayerGroup.Keys.ToList();
-        PlayerID playerA = ids[0];
-        PlayerID playerB = ids[0];
+        GetPlayerIDs(out PlayerID playerA, out PlayerID playerB);
 
         DetermineMeleeRangedGroups(playerA, out List<UnitGroup> meleeA, out List<UnitGroup> rangedA);
         DetermineMeleeRangedGroups(playerB, out List<UnitGroup> meleeB, out List<UnitGroup> rangedB);
@@ -142,16 +184,6 @@ public class ServerCombatWrapper
         return groupData;
     }
 
-    public bool IsAllPlayersReady()
-    {
-        foreach (bool value in _clientReady.Values)
-        {
-            if (!value) return false;
-        }
-
-        return true;
-    }
-
 
     public GameObject GetUnitPrefab(UnitType type)
     {
@@ -192,9 +224,20 @@ public class ServerCombatWrapper
     public UnitGroup GetNextGroupInitiative()
     {
         UnitGroup group = _groupInitiative.Dequeue();
-        _groupInitiative.Enqueue(group);
+        _groupInitiativeActed.Enqueue(group);
 
         return group;
+    }
+
+    public void ResetGroupInitiative()
+    {
+        _groupInitiative = new(_groupInitiativeActed);
+        _groupInitiativeActed.Clear();
+    }
+
+    public bool IsInitiativeQueueDone()
+    {
+        return _groupInitiative.Count == 0;
     }
 
 

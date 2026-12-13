@@ -3,6 +3,7 @@ using System.Runtime.InteropServices.WindowsRuntime;
 using System.Security.Cryptography;
 using UnityEngine;
 using PurrNet;
+using Unity.VisualScripting;
 public class SMC_PlayState : GameplayBaseState
 {
     UnitGroup selectedGroup;
@@ -15,6 +16,8 @@ public class SMC_PlayState : GameplayBaseState
     public override void EnterState()
     {
         Debug.Log("Entered Play State");
+
+        selectedGroup = null;
 
         CombatCtx.SwitchState += SwitchState;
 
@@ -42,7 +45,15 @@ public class SMC_PlayState : GameplayBaseState
 
     void SwitchState(GameplayState state)
     {
-
+        switch (state)
+        {
+            case GameplayState.Waiting:
+                SwitchState(Factory.Waiting());
+                return;
+            default:
+                Debug.LogError("State not found");
+                return;
+        }
     }
 
     void SelectGroup()
