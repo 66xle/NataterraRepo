@@ -10,7 +10,8 @@ public class CombatStateMachine : NetworkBehaviour
 
     Dictionary<UnitType, UnitData> _dictOfUnits;
     Dictionary<string, UnitGroup> _dictUnitGroups;
-    Dictionary<string, GameObject> _dictUnitObjects;
+    Dictionary<string, CombatGroup> _dictCombatGroup;
+    Dictionary<PlayerID, int> _dictPlayerMeleeCount;
 
     public List<UnitGroup> PlayUnitGroups { get; private set; }
 
@@ -57,7 +58,8 @@ public class CombatStateMachine : NetworkBehaviour
             GroupPositioningManager = InstanceHandler.GetInstance<GroupPositioningManager>();
 
         _dictUnitGroups = new();
-        _dictUnitObjects = new();
+        _dictCombatGroup = new();
+        _dictPlayerMeleeCount = new();
 
         DictGroupPrep = groups;
         GroupPosition = groupPosition;
@@ -103,9 +105,9 @@ public class CombatStateMachine : NetworkBehaviour
         return _dictOfUnits[type];
     }
 
-    public void AddUnitObject(string guid, GameObject unit)
+    public void AddCombatGroup(string guid, CombatGroup group)
     {
-        _dictUnitObjects.Add(guid, unit);
+        _dictCombatGroup.Add(guid, group);
     }
 
     public void SetUnitGroup(string guid, UnitGroup group)
@@ -119,8 +121,35 @@ public class CombatStateMachine : NetworkBehaviour
         _dictUnitGroups.Add(guid, group);
     }
 
-    public CombatGroup GetUnitObject(string guid)
+    public CombatGroup GetCombatGroup(string guid)
     {
-        return _dictUnitObjects[guid].GetComponent<CombatGroup>();
+        return _dictCombatGroup[guid];
+    }
+
+    public void AddPlayerMeleeGroup(PlayerID playerID)
+    {
+        if (_dictPlayerMeleeCount.ContainsKey(playerID))
+        {
+            _dictPlayerMeleeCount[playerID]++;
+            return;
+        }
+
+        _dictPlayerMeleeCount.Add(playerID, 1);
+    }
+
+    public bool IsGroupAttackable(UnitGroup defaultGroup, UnitGroup targetGroup)
+    {
+        // ranged
+        if (!defaultGroup.IsMelee) 
+            return true;
+
+        if (targetGroup.IsMelee) 
+            return true;
+
+        if (_dictPlayerMeleeCount[localPlayer.Value] == 0) 
+            return true;
+
+
+        return false;
     }
 }

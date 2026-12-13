@@ -17,8 +17,8 @@ public class UnitGroup
     public float TotalAttack { get { return _attack + _bonusAttack; } }
 
     public float BaseHealth { get { return _health; } }
-    public float BaseArmour { get { return _health; } }
-    public float BaseAttack { get { return _health; } }
+    public float BaseArmour { get { return _armour; } }
+    public float BaseAttack { get { return _attack; } }
 
 
 

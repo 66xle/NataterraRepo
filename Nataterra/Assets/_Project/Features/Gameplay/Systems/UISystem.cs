@@ -206,7 +206,7 @@ public class UISystem : NetworkBehaviour
         foreach (UnitGroupChange change in changes)
         {
             UnitGroup unit = _gs.CSM.GetUnitGroup(change.GUID);
-            CombatGroup group = _gs.CSM.GetUnitObject(change.GUID);
+            CombatGroup group = _gs.CSM.GetCombatGroup(change.GUID);
 
             group.UpdateUI(unit);
         }

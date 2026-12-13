@@ -79,6 +79,9 @@ public class SMC_PlayState : GameplayBaseState
             } 
             else
             {
+                if (!CombatCtx.IsGroupAttackable(selectedGroup, group))
+                    return;
+
                 // attack action
                 Debug.Log("attack");
                 command = CreateCommand.AttackGroup(selectedGroup.GUID, group.GUID);
@@ -135,7 +138,7 @@ public class SMC_PlayState : GameplayBaseState
     {
         if (selectedGroup != null)
         {
-            var unit = CombatCtx.GetUnitObject(selectedGroup.GUID);
+            var unit = CombatCtx.GetCombatGroup(selectedGroup.GUID);
             DrawBasics.VectorFrom(unit.transform.position + Vector3.up * 7f, -Vector3.up * 2f, Color.lightBlue, 0.5f);
         }
     }

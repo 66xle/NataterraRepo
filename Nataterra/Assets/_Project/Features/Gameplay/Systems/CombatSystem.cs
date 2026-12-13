@@ -29,11 +29,10 @@ public class CombatSystem : NetworkBehaviour
         GameObject unitPrefab = _gs.CSM.GetUnitPrefab(data.UnitType);
         GameObject newUnit = Instantiate(unitPrefab, data.Position, Quaternion.identity);
 
-        UnitData unitData = _gs.CSM.GetUnitData(data.UnitType);
-
         CombatGroup group = newUnit.GetComponent<CombatGroup>();
         group.SetData(data.GUID);
         
-        _gs.CSM.AddUnitObject(data.GUID, newUnit);
+        _gs.CSM.AddCombatGroup(data.GUID, group);
+        _gs.CSM.AddPlayerMeleeGroup(data.PlayerID);
     }
 }

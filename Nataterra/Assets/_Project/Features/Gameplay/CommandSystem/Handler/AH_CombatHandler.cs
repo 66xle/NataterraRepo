@@ -72,7 +72,9 @@ public class AH_CombatHandler : IActionHandler<AC_ClientReadyCommand>, IActionHa
             _gs.UISystem.ShowInitiativeUIToAll(sortedBonusInitiative);
 
             // send all unit group to client
-            _gs.SetUnitGroupChanges(_combat.GetUnitGroupChanges());
+            var changes = _combat.GetUnitGroupChanges();
+            _gs.SetUnitGroupChanges(changes);
+            _gs.UISystem.UpdateUnitGroupUIToAll(changes);
 
             UnitGroup group = _combat.GetNextGroupInitiative();
             _gs.CSM.SetUnitGroup(group.PlayerID, new() { group.GUID });
