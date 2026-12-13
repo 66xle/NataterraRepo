@@ -54,4 +54,20 @@ public static class CreateCommand
 
         return command;
     }
+
+    public static AC_AttackGroupCommand AttackGroup(string defaultGUID, string targetGUID)
+    {
+        AC_AttackGroupCommand command = new AC_AttackGroupCommand();
+        command.DefaultGUID = defaultGUID;
+        command.TargetGUID = targetGUID;
+        return command;
+    }
+
+    public static AC_SupportGroupCommand SupportGroup(string defaultGUID, string targetGUID)
+    {
+        AC_SupportGroupCommand command = new AC_SupportGroupCommand();
+        command.DefaultGUID = defaultGUID;
+        command.TargetGUID = targetGUID;
+        return command;
+    }
 }

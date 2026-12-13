@@ -27,6 +27,8 @@ public class Server
         _commandProcessor.Register<AC_PhaseEndPhaseCommand>(new AH_PhaseHandler(_gs, _map));
 
         _commandProcessor.Register<AC_ClientReadyCommand>(new AH_CombatHandler(_gs, _combat));
+        _commandProcessor.Register<AC_AttackGroupCommand>(new AH_CombatHandler(_gs, _combat));
+        _commandProcessor.Register<AC_SupportGroupCommand>(new AH_CombatHandler(_gs, _combat));
     }
 
     public void HandleCommand(IActionCommand command)
@@ -163,7 +165,7 @@ public class Server
         //_combat.StorePlayerFaction(playerB, _map.GetFaction(playerB));
 
         // store list of units on server
-        _combat.StorePlayerUnits(playerA, dictGroupA);
+        _combat.StorePlayerGroups(playerA, dictGroupA);
         //_combat.StorePlayerUnits(playerB, dictGroupB);
 
         _combat.StorePlayerGroupPosition(playerA, manager, GroupPosition.A);

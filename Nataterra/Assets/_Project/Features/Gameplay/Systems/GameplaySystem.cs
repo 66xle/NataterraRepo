@@ -78,4 +78,14 @@ public class GameplaySystem : NetworkBehaviour
     {
         MSM.SetFaction(dictFactions);
     }
+
+
+    [ObserversRpc]
+    public void SetUnitGroupChanges(List<UnitGroupChange> changes)
+    {
+        foreach (UnitGroupChange state in changes)
+        {
+            CSM.SetUnitGroup(state.GUID, state.Group);
+        }
+    }
 }

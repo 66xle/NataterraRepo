@@ -1,16 +1,8 @@
-using UnityEngine;
+using PurrNet;
 
-public class AC_AttackGroupCommand : MonoBehaviour
+public struct AC_AttackGroupCommand : IActionCommand
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
+    public PlayerID PlayerID { get; set; }
+    public string DefaultGUID;
+    public string TargetGUID;
 }

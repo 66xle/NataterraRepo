@@ -10,6 +10,7 @@ public class CombatStateMachine : NetworkBehaviour
 
     Dictionary<UnitType, UnitData> _dictOfUnits;
     Dictionary<string, UnitGroup> _dictUnitGroups;
+    Dictionary<string, GameObject> _dictUnitObjects;
 
     public List<UnitGroup> PlayUnitGroups { get; private set; }
 
@@ -56,6 +57,8 @@ public class CombatStateMachine : NetworkBehaviour
             GroupPositioningManager = InstanceHandler.GetInstance<GroupPositioningManager>();
 
         _dictUnitGroups = new();
+        _dictUnitObjects = new();
+
         DictGroupPrep = groups;
         GroupPosition = groupPosition;
         GroupPositioning = GroupPositioningManager.GetGroupPositioning(groupPosition);
@@ -95,8 +98,19 @@ public class CombatStateMachine : NetworkBehaviour
         return _dictOfUnits[type];
     }
 
-    public void AddUnitGroup(string guid, UnitGroup unit)
+    public void AddUnitObject(string guid, GameObject unit)
     {
-        _dictUnitGroups.Add(guid, unit);
+        _dictUnitObjects.Add(guid, unit);
+    }
+
+    public void SetUnitGroup(string guid, UnitGroup group)
+    {
+        if (_dictUnitGroups.ContainsKey(guid))
+        {
+            _dictUnitGroups[guid] = group;
+            return;
+        }
+
+        _dictUnitGroups.Add(guid, group);
     }
 }

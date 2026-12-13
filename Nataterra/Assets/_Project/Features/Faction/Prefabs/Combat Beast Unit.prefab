@@ -374,7 +374,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1139787693157850876}
-  - component: {fileID: 3681943848350267908}
+  - component: {fileID: -4482507757053155682}
   m_Layer: 0
   m_Name: Combat Beast Unit
   m_TagString: Unit
@@ -399,7 +399,7 @@ Transform:
   - {fileID: 643038444323935522}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &3681943848350267908
+--- !u!114 &-4482507757053155682
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -408,16 +408,16 @@ MonoBehaviour:
   m_GameObject: {fileID: 6562541755985119412}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 82a8ad10e5b2be84681679d32a9e2345, type: 3}
+  m_Script: {fileID: 11500000, guid: 73de0e16aadf74e46a6659638440527a, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::UnitGroup
+  m_EditorClassIdentifier: Assembly-CSharp::CombatUnit
   _networkRules: {fileID: 0}
   _visitiblityRules: {fileID: 0}
   _isSetup: 0
-  _prefabId: 0
+  _prefabId: -2147483648
   _hasPrefabScope: 0
   _prefabScope: 0
-  _componentIndex: 0
+  _componentIndex: -2147483648
   _shouldBePooled: 0
   _parent: {fileID: 0}
   _invertedPathToNearestParent: 

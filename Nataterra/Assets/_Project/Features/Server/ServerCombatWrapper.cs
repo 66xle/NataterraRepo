@@ -2,11 +2,19 @@ using PurrNet;
 using System.Collections.Generic;
 using System.Linq;
 using Unity.VisualScripting;
+using UnityEditor.ShaderGraph;
 using UnityEngine;
+using static PurrNet.Modules.HierarchyV2;
+
+public struct UnitGroupChange
+{
+    public string GUID;
+    public UnitGroup Group;
+}
 
 public class ServerCombatWrapper 
 {
-    Dictionary<string, Group> _dictGroup;
+    Dictionary<string, UnitGroup> _dictUnitGroup;
     Dictionary<PlayerID, List<string>> _dictPlayerGroup; 
     Dictionary<PlayerID, GroupPositioning> _dictGroupPositioning; 
 
@@ -21,6 +29,8 @@ public class ServerCombatWrapper
     Dictionary<Base, List<Essence>> _dictFactionEssence;
     Dictionary<Biome, List<BiomeData>> _dictBiomeData;
 
+    List<UnitGroupChange> _listGroupChanges;
+
     public Biome Biome { get; private set; }
     public PlayerID GetCurrentPlayer { get { return _queue[0]; } }
 
@@ -34,10 +44,11 @@ public class ServerCombatWrapper
         _queue = new();
         _groupInitiative = new();
 
+        _dictUnitGroup = new();
         _dictFaction = new();
-        _dictGroup = new();
         _dictPlayerGroup = new();
         _dictGroupPositioning = new();
+        _listGroupChanges = new();
     }
 
     public void SetupClient(PlayerID playerID)
@@ -57,7 +68,7 @@ public class ServerCombatWrapper
         }
     }
 
-    public void GetPlayerGroups(out List<Group> groupA, out List<Group> groupB)
+    public void GetPlayerGroups(out List<UnitGroup> groupA, out List<UnitGroup> groupB)
     {
         groupA = new();
         groupB = new();
@@ -69,12 +80,12 @@ public class ServerCombatWrapper
 
         foreach (string guid in _dictPlayerGroup[playerA])
         {
-            groupA.Add(_dictGroup[guid]);
+            groupA.Add(_dictUnitGroup[guid]);
         }
 
         foreach (string guid in _dictPlayerGroup[playerB])
         {
-            groupB.Add(_dictGroup[guid]);
+            groupB.Add(_dictUnitGroup[guid]);
         }
     }
 
@@ -84,21 +95,21 @@ public class ServerCombatWrapper
         PlayerID playerA = ids[0];
         PlayerID playerB = ids[0];
 
-        DetermineMeleeRangedGroups(playerA, out List<Group> meleeA, out List<Group> rangedA);
-        DetermineMeleeRangedGroups(playerB, out List<Group> meleeB, out List<Group> rangedB);
+        DetermineMeleeRangedGroups(playerA, out List<UnitGroup> meleeA, out List<UnitGroup> rangedA);
+        DetermineMeleeRangedGroups(playerB, out List<UnitGroup> meleeB, out List<UnitGroup> rangedB);
 
         groupDataA = CreateGroupData(playerA, meleeA, rangedA);
         groupDataB = CreateGroupData(playerB, meleeB, rangedB);
     }
 
-    void DetermineMeleeRangedGroups(PlayerID playerID, out List<Group> melee, out List<Group> ranged)
+    void DetermineMeleeRangedGroups(PlayerID playerID, out List<UnitGroup> melee, out List<UnitGroup> ranged)
     {
         melee = new();
         ranged = new();
 
         foreach (string guid in _dictPlayerGroup[playerID])
         {
-            Group group = _dictGroup[guid];
+            UnitGroup group = _dictUnitGroup[guid];
             if (group.IsMelee)
             {
                 melee.Add(group);
@@ -109,7 +120,7 @@ public class ServerCombatWrapper
         }
     }
 
-    List<GroupData> CreateGroupData(PlayerID playerID, List<Group> melee, List<Group> ranged)
+    List<GroupData> CreateGroupData(PlayerID playerID, List<UnitGroup> melee, List<UnitGroup> ranged)
     {
         GroupPositioning groupPositioning = _dictGroupPositioning[playerID];
 
@@ -119,12 +130,12 @@ public class ServerCombatWrapper
         List<GroupData> groupData = new List<GroupData>();
         for (int i = 0; i < melee.Count; i++)
         {
-            groupData.Add(new(playerID, melee[i].GUID, melee[i].ListOfUnits.Count(), melee[i].GroupType, meleePositons[i]));
+            groupData.Add(new(playerID, melee[i].GUID, melee[i].UnitCount, melee[i].GroupType, meleePositons[i]));
         }
 
         for (int i = 0; i < ranged.Count; i++)
         {
-            groupData.Add(new(playerID, ranged[i].GUID, ranged[i].ListOfUnits.Count(), ranged[i].GroupType, rangedPositions[i]));
+            groupData.Add(new(playerID, ranged[i].GUID, ranged[i].UnitCount, ranged[i].GroupType, rangedPositions[i]));
         }
 
         return groupData;
@@ -146,11 +157,13 @@ public class ServerCombatWrapper
         return _dictUnitData[type].CombatPrefab;
     }
 
-    public void StorePlayerUnits(PlayerID playerID, Dictionary<string, Group> dictGroups)
+    public void StorePlayerGroups(PlayerID playerID, Dictionary<string, Group> dictGroups)
     {
         foreach (string guid in dictGroups.Keys)
         {
-            _dictGroup.Add(guid, dictGroups[guid]);
+            UnitGroup group = new UnitGroup(playerID, dictGroups[guid]);
+            _dictUnitGroup.Add(guid, group);
+            AddUnitGroupChange(guid, group);
         }
     }
 
@@ -165,17 +178,13 @@ public class ServerCombatWrapper
         _dictFaction.Add(faction, playerID);
     }
 
-
-
-    public void StoreGroupInitiative(List<Group> groups)
+    public void StoreGroupInitiative(List<UnitGroup> groups)
     {
         _groupInitiative.Clear();
 
-        foreach (Group group in groups)
+        foreach (UnitGroup group in groups)
         {
-            Base faction = BaseHelper.GetUnitFaction(group.GroupType);
-            UnitGroup unitGroup = new(_dictFaction[faction], group);
-            _groupInitiative.Enqueue(unitGroup);
+            _groupInitiative.Enqueue(group);
         }
     }
 
@@ -186,6 +195,7 @@ public class ServerCombatWrapper
 
         return group;
     }
+
 
     public void SetBiome(Biome biome)
     {
@@ -214,4 +224,25 @@ public class ServerCombatWrapper
         return count;
     }
 
+
+    public void AttackGroup(string attackerGUID, string defenderGUID)
+    {
+        
+    }
+
+    void AddUnitGroupChange(string guid, UnitGroup group)
+    {
+        _listGroupChanges.Add(new UnitGroupChange
+        {
+            GUID = guid,
+            Group = group
+        });
+    }
+
+    public List<UnitGroupChange> GetUnitGroupChanges()
+    {
+        List<UnitGroupChange> changes = new(_listGroupChanges);
+        _listGroupChanges.Clear();
+        return changes;
+    }
 }

@@ -5,7 +5,7 @@ using UnityEngine;
 using PurrNet;
 public class SMC_PlayState : GameplayBaseState
 {
-    UnitGroup selectedGroup;
+    CombatGroup selectedGroup;
 
     public SMC_PlayState(StateMachineManager context, GameplayStateFactory combatStateFactory) : base(context, combatStateFactory)
     {
@@ -47,12 +47,12 @@ public class SMC_PlayState : GameplayBaseState
 
     void SelectGroup()
     {
-        if (RaycastUnitGroup(out UnitGroup unitGroup))
+        if (RaycastUnitGroup(out CombatGroup group))
         {
-            if (IsGroupInPlay(unitGroup.GUID))
+            if (IsGroupInPlay(group.GUID))
             {
-                selectedGroup = unitGroup;
-                Debug.Log("selected unit");
+                selectedGroup = group;
+                Debug.Log("selected group");
             }
         }
     }
@@ -62,26 +62,35 @@ public class SMC_PlayState : GameplayBaseState
         if (selectedGroup == null)
             return;
 
-        if (RaycastUnitGroup(out UnitGroup unitGroup))
+        if (RaycastUnitGroup(out CombatGroup group))
         {
-            if (unitGroup == selectedGroup)
+            if (group == selectedGroup)
                 return;
+
+            IActionCommand command;
 
             if (IsGroupAlly())
             {
+                if (!selectedGroup.CanSupport) return;
+
                 // support action
                 Debug.Log("support");
-                return;
+                command = CreateCommand.SupportGroup(selectedGroup.GUID, group.GUID);
+            } 
+            else
+            {
+                // attack action
+                Debug.Log("attack");
+                command = CreateCommand.AttackGroup(selectedGroup.GUID, group.GUID);
             }
 
-            // attack action
-            Debug.Log("attack");
+            CombatCtx.SendCommandToServer(command);
         }
     }
 
-    bool RaycastUnitGroup(out UnitGroup unitGroup)
+    bool RaycastUnitGroup(out CombatGroup group)
     {
-        unitGroup = null;
+        group = null;
 
         Ray inputRay = Camera.main.ScreenPointToRay(Input.mousePosition);
         if (Physics.Raycast(inputRay, out RaycastHit hit, Mathf.Infinity))
@@ -91,7 +100,7 @@ public class SMC_PlayState : GameplayBaseState
             if (!unitObj.CompareTag("Unit"))
                 return false;
 
-            unitGroup = unitObj.GetComponent<UnitGroup>();
+            group = unitObj.GetComponent<CombatGroup>();
             return true;
         }
 

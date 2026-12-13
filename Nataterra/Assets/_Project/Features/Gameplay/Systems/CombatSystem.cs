@@ -31,9 +31,9 @@ public class CombatSystem : NetworkBehaviour
 
         UnitData unitData = _gs.CSM.GetUnitData(data.UnitType);
 
-        UnitGroup unit = newUnit.GetComponent<UnitGroup>();
-        unit.SetData(data.PlayerID, unitData.Health, unitData.Armour, unitData.Attack, data.GUID, data.UnitAmount, unitData.IsMelee);
-
-        _gs.CSM.AddUnitGroup(data.GUID, unit);
+        CombatGroup group = newUnit.GetComponent<CombatGroup>();
+        group.SetData(data.PlayerID, unitData.Health, unitData.Armour, unitData.Attack, data.GUID, data.UnitAmount, unitData.IsMelee);
+        
+        _gs.CSM.AddUnitObject(data.GUID, newUnit);
     }
 }

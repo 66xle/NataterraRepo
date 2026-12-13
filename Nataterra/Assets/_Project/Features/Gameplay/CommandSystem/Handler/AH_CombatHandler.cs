@@ -22,7 +22,7 @@ public struct GroupData
 }
 
 
-public class AH_CombatHandler : IActionHandler<AC_ClientReadyCommand>
+public class AH_CombatHandler : IActionHandler<AC_ClientReadyCommand>, IActionHandler<AC_AttackGroupCommand>, IActionHandler<AC_SupportGroupCommand>
 {
     GameplaySystem _gs;
     ServerCombatWrapper _combat;
@@ -40,21 +40,18 @@ public class AH_CombatHandler : IActionHandler<AC_ClientReadyCommand>
 
         if (_combat.IsAllPlayersReady())
         {
-            // create the units on the server
-            _combat.GetPlayerGroups(out List<Group> groupA, out List<Group> groupB);
-
-            // spawn units on client
+            _combat.GetPlayerGroups(out List<UnitGroup> groupA, out List<UnitGroup> groupB);
             _combat.GetPlayerGroupData(out List<GroupData> groupDataA, out List<GroupData> groupDataB);
 
             groupB.Clear();
             groupDataB.Clear();
             int bonusInitiativeB = 0;
 
-
+            // spawn units on client
             _gs.CombatSystem.SpawnUnitsToAll(groupDataA, groupDataB);
 
 
-            List<Group> sortedInitiative = SortGroupInitiative(groupA, groupB);
+            List<UnitGroup> sortedInitiative = SortGroupInitiative(groupA, groupB);
             _gs.UISystem.ShowInitiativeUIToAll(sortedInitiative);
 
 
@@ -68,11 +65,14 @@ public class AH_CombatHandler : IActionHandler<AC_ClientReadyCommand>
             SetBonusInitiative(groupA, bonusInitiativeA);
             SetBonusInitiative(groupB, bonusInitiativeB);
 
-            List<Group> sortedBonusInitiative = SortGroupInitiative(groupA, groupB);
+            List<UnitGroup> sortedBonusInitiative = SortGroupInitiative(groupA, groupB);
             _combat.StoreGroupInitiative(sortedBonusInitiative);
 
             _gs.UISystem.ShowBiomeUIToAll(biomeData.Name, biomeData.Effect, biomeData.Essences[0], biomeData.Essences[1]);
             _gs.UISystem.ShowInitiativeUIToAll(sortedBonusInitiative);
+
+            // send all unit group to client
+            _gs.SetUnitGroupChanges(_combat.GetUnitGroupChanges());
 
             UnitGroup group = _combat.GetNextGroupInitiative();
             _gs.CSM.SetUnitGroup(group.PlayerID, new() { group.GUID });
@@ -81,23 +81,23 @@ public class AH_CombatHandler : IActionHandler<AC_ClientReadyCommand>
     }
                   
 
-    Base GetGroupFaction(List<Group> groups)
+    Base GetGroupFaction(List<UnitGroup> groups)
     {
         UnitType unitType = groups[0].GroupType;
         return BaseHelper.GetUnitFaction(unitType);
     }
 
-    void SetBonusInitiative(List<Group> groups, int bonus)
+    void SetBonusInitiative(List<UnitGroup> groups, int bonus)
     {
-        foreach (Group group in groups)
+        foreach (UnitGroup group in groups)
         {
             group.SetBonusInitiative(bonus);
         }
     }
 
-    List<Group> SortGroupInitiative(List<Group> groupA, List<Group> groupB)
+    List<UnitGroup> SortGroupInitiative(List<UnitGroup> groupA, List<UnitGroup> groupB)
     {
-        List<Group> sortedList = new(groupA);
+        List<UnitGroup> sortedList = new(groupA);
         sortedList.AddRange(groupB);
 
         sortedList.Sort((a, b) =>
@@ -109,5 +109,17 @@ public class AH_CombatHandler : IActionHandler<AC_ClientReadyCommand>
         });
 
         return sortedList;
+    }
+
+
+
+    public void Handle(AC_AttackGroupCommand command)
+    {
+        
+    }
+
+    public void Handle(AC_SupportGroupCommand command)
+    {
+
     }
 }

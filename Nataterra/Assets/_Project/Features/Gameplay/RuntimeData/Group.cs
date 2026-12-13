@@ -7,7 +7,6 @@ using UnityEngine;
 public class Group : IPackedAuto
 {
     public string GUID { get; private set; }
-    public int BonusInitiative { get; private set; }
 
     public List<Unit> ListOfUnits;
     public bool IsMelee => ListOfUnits[0].IsMelee;
@@ -36,7 +35,6 @@ public class Group : IPackedAuto
     {
         ListOfUnits = new();
         GUID = group.GUID;
-        BonusInitiative = group.BonusInitiative;
 
         foreach (Unit unit in group.ListOfUnits)
         {
@@ -44,8 +42,5 @@ public class Group : IPackedAuto
         }
     }
 
-    public void SetBonusInitiative(int bonus)
-    {
-        BonusInitiative = bonus;
-    }
+    
 }

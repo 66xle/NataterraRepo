@@ -130,7 +130,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1139787693157850876}
-  - component: {fileID: 2589846843826329552}
+  - component: {fileID: -3856299278941854334}
   m_Layer: 0
   m_Name: Combat Velathi Unit
   m_TagString: Untagged
@@ -155,7 +155,7 @@ Transform:
   - {fileID: 4521317775073113698}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &2589846843826329552
+--- !u!114 &-3856299278941854334
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

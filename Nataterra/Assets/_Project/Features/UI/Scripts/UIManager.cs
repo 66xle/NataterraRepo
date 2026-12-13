@@ -284,11 +284,11 @@ public partial class UIManager : MonoBehaviour
         CombatCtx.OnClientReady?.Invoke();
     }
 
-    public void ShowInitiativeUI(List<Group> groups)
+    public void ShowInitiativeUI(List<UnitGroup> groups)
     {
         ClearInitiativeUI();
 
-        foreach (Group group in groups)
+        foreach (UnitGroup group in groups)
         {
             GameObject unitInitiative = Instantiate(UnitInitiativeUI, UnitInitiativeParent);
             _unitInitiativeUI.Add(unitInitiative);
