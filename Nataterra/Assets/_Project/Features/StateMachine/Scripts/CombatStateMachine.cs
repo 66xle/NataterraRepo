@@ -88,6 +88,11 @@ public class CombatStateMachine : NetworkBehaviour
         }
     }
 
+    public UnitGroup GetUnitGroup(string guid)
+    {
+        return _dictUnitGroups[guid];
+    }
+
     public GameObject GetUnitPrefab(UnitType type)
     {
         return _dictOfUnits[type].CombatPrefab;
@@ -112,5 +117,10 @@ public class CombatStateMachine : NetworkBehaviour
         }
 
         _dictUnitGroups.Add(guid, group);
+    }
+
+    public CombatGroup GetUnitObject(string guid)
+    {
+        return _dictUnitObjects[guid].GetComponent<CombatGroup>();
     }
 }

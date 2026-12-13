@@ -1,45 +1,21 @@
 using PurrNet;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class CombatGroup : NetworkBehaviour
 {
-    float _health;
-    float _armour;
-    float _attack;
+    [SerializeField] Slider HealthSlider;
 
-    float _currentHealth;
-    float _bonusAttack;
-    float _bonusArmour;
-
-    public PlayerID PlayerID { get; private set; }
-    public float Health { get { return _currentHealth; } }
-    public float TotalArmour { get { return _armour + _bonusArmour; } }
-    public float TotalAttack { get { return _attack + _bonusAttack; } }
-
-    public float BaseHealth { get { return _health; } }
-    public float BaseArmour { get { return _health; } }
-    public float BaseAttack { get { return _health; } }
-
-
-    public bool IsMelee { get; private set; }
-    public bool CanSupport { get; private set; }
-
+    
     public string GUID { get; private set; }
-    public int Initiative { get; private set; }
-    public int BonusInitiative { get; private set; }
-    public int UnitCount { get; private set; }
-    public UnitType GroupType { get; private set; }
 
-    public void SetData(PlayerID playerID, float health, float armour, float attack, string guid, int unitAmount, bool isMelee)
+    public void SetData(string guid)
     {
-        _health = health;
-        _armour = armour;
-        _attack = attack;
-
-        PlayerID = playerID;
         GUID = guid;
-        UnitCount = unitAmount;
-        IsMelee = isMelee;
-        CanSupport = armour > 0;
+    }
+
+    public void UpdateUI(UnitGroup group)
+    {
+        HealthSlider.value = group.GetHealthPercentage();
     }
 }

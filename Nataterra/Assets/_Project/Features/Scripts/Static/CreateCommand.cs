@@ -63,11 +63,12 @@ public static class CreateCommand
         return command;
     }
 
-    public static AC_SupportGroupCommand SupportGroup(string defaultGUID, string targetGUID)
+    public static AC_SupportGroupCommand SupportGroup(string defaultGUID, string targetGUID, bool attack)
     {
         AC_SupportGroupCommand command = new AC_SupportGroupCommand();
         command.DefaultGUID = defaultGUID;
         command.TargetGUID = targetGUID;
+        command.IsAttack = attack;
         return command;
     }
 }

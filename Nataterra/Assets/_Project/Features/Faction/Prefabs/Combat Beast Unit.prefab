@@ -422,6 +422,7 @@ MonoBehaviour:
   _parent: {fileID: 0}
   _invertedPathToNearestParent: 
   _directChildren: []
+  HealthSlider: {fileID: 2071255428121828281}
 --- !u!1 &8745543886699743000
 GameObject:
   m_ObjectHideFlags: 0

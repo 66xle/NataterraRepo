@@ -2,6 +2,7 @@ using PurrNet;
 using System.Collections.Generic;
 using System.Linq;
 using Unity.VisualScripting;
+using UnityEditor.Experimental.GraphView;
 using UnityEditor.ShaderGraph;
 using UnityEngine;
 using static PurrNet.Modules.HierarchyV2;
@@ -227,7 +228,36 @@ public class ServerCombatWrapper
 
     public void AttackGroup(string attackerGUID, string defenderGUID)
     {
+        UnitGroup attacker = _dictUnitGroup[attackerGUID];
+        UnitGroup defender = _dictUnitGroup[defenderGUID];
+
+        Debug.Log("Damage: " + attacker.TotalAttack);
+
+        defender.TakeDamage(attacker.TotalAttack);
+        attacker.ResetBonusAttack();
+
+        AddUnitGroupChange(attackerGUID, attacker);
+        AddUnitGroupChange(defenderGUID, defender);
+    }
+
+    public void SupportGroup(string supporterGUID, string targetGUID, bool isAttack)
+    {
+        UnitGroup supporter = _dictUnitGroup[supporterGUID];
+        UnitGroup target = _dictUnitGroup[targetGUID];
+
+        if (isAttack)
+        {
+            target.GainBonusAttack(supporter.BaseAttack);
+            Debug.Log("Bonus Attack: " + supporter.BaseAttack);
+        }
+        else
+        {
+            target.GainBonusArmour(supporter.BaseArmour);
+            Debug.Log("Bonus Armour: " + supporter.BaseArmour);
+        }
         
+
+        AddUnitGroupChange(targetGUID, target);
     }
 
     void AddUnitGroupChange(string guid, UnitGroup group)

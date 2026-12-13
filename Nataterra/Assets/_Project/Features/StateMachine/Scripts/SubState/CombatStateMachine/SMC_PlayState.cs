@@ -5,7 +5,7 @@ using UnityEngine;
 using PurrNet;
 public class SMC_PlayState : GameplayBaseState
 {
-    CombatGroup selectedGroup;
+    UnitGroup selectedGroup;
 
     public SMC_PlayState(StateMachineManager context, GameplayStateFactory combatStateFactory) : base(context, combatStateFactory)
     {
@@ -47,7 +47,7 @@ public class SMC_PlayState : GameplayBaseState
 
     void SelectGroup()
     {
-        if (RaycastUnitGroup(out CombatGroup group))
+        if (RaycastUnitGroup(out UnitGroup group))
         {
             if (IsGroupInPlay(group.GUID))
             {
@@ -62,20 +62,20 @@ public class SMC_PlayState : GameplayBaseState
         if (selectedGroup == null)
             return;
 
-        if (RaycastUnitGroup(out CombatGroup group))
+        if (RaycastUnitGroup(out UnitGroup group))
         {
-            if (group == selectedGroup)
+            if (group.GUID == selectedGroup.GUID)
                 return;
 
             IActionCommand command;
 
-            if (IsGroupAlly())
+            if (!IsGroupAlly())
             {
                 if (!selectedGroup.CanSupport) return;
 
                 // support action
                 Debug.Log("support");
-                command = CreateCommand.SupportGroup(selectedGroup.GUID, group.GUID);
+                command = CreateCommand.SupportGroup(selectedGroup.GUID, group.GUID, true);
             } 
             else
             {
@@ -88,7 +88,7 @@ public class SMC_PlayState : GameplayBaseState
         }
     }
 
-    bool RaycastUnitGroup(out CombatGroup group)
+    bool RaycastUnitGroup(out UnitGroup group)
     {
         group = null;
 
@@ -100,7 +100,8 @@ public class SMC_PlayState : GameplayBaseState
             if (!unitObj.CompareTag("Unit"))
                 return false;
 
-            group = unitObj.GetComponent<CombatGroup>();
+            CombatGroup combat = unitObj.GetComponent<CombatGroup>();
+            group = CombatCtx.GetUnitGroup(combat.GUID);
             return true;
         }
 
@@ -134,7 +135,8 @@ public class SMC_PlayState : GameplayBaseState
     {
         if (selectedGroup != null)
         {
-            DrawBasics.VectorFrom(selectedGroup.transform.position + Vector3.up * 7f, -Vector3.up * 2f, Color.lightBlue, 0.5f);
+            var unit = CombatCtx.GetUnitObject(selectedGroup.GUID);
+            DrawBasics.VectorFrom(unit.transform.position + Vector3.up * 7f, -Vector3.up * 2f, Color.lightBlue, 0.5f);
         }
     }
 }

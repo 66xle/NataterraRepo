@@ -37,6 +37,7 @@ public class UnitGroup
     {
         PlayerID = playerID;
         _health = group.Health;
+        _currentHealth = _health;
         _armour = group.Armour;
         _attack = group.Attack;
 
@@ -49,26 +50,39 @@ public class UnitGroup
         CanSupport = group.Armour > 0;
     }
 
-    public UnitGroup(PlayerID playerID, UnitGroup group)
+    public float GetHealthPercentage()
     {
-        PlayerID = playerID;
-        _health = group.BaseHealth;
-        _armour = group.BaseArmour;
-        _attack = group.BaseAttack;
-
-        GUID = group.GUID;
-        Initiative = group.Initiative;
-        UnitCount = group.UnitCount;
-        GroupType = group.GroupType;
-
-        IsMelee = group.IsMelee;
-        CanSupport = group.BaseArmour > 0;
+        return _currentHealth / _health;
     }
-
-    
 
     public void SetBonusInitiative(int bonus)
     {
         BonusInitiative = bonus;
+    }
+
+    public void TakeDamage(float damage)
+    {
+        float damageAfterArmour = damage - TotalArmour;
+        if (damageAfterArmour < 0) 
+            damageAfterArmour = 0;
+
+        _currentHealth -= damageAfterArmour;
+
+        _bonusArmour = 0;
+    }
+
+    public void GainBonusAttack(float attackBonus)
+    {
+        _bonusAttack += attackBonus;
+    }
+
+    public void GainBonusArmour(float armourBonus)
+    {
+        _bonusArmour += armourBonus;
+    }
+
+    public void ResetBonusAttack()
+    {
+        _bonusAttack = 0;
     }
 }

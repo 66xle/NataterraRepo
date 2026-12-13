@@ -112,14 +112,21 @@ public class AH_CombatHandler : IActionHandler<AC_ClientReadyCommand>, IActionHa
     }
 
 
-
     public void Handle(AC_AttackGroupCommand command)
     {
-        
+        _combat.AttackGroup(command.DefaultGUID, command.TargetGUID);
+
+        var changes = _combat.GetUnitGroupChanges();
+        _gs.SetUnitGroupChanges(changes);
+        _gs.UISystem.UpdateUnitGroupUIToAll(changes);
     }
 
     public void Handle(AC_SupportGroupCommand command)
     {
+        _combat.SupportGroup(command.DefaultGUID, command.TargetGUID, command.IsAttack);
 
+        var changes = _combat.GetUnitGroupChanges();
+        _gs.SetUnitGroupChanges(changes);
+        _gs.UISystem.UpdateUnitGroupUIToAll(changes);
     }
 }
