@@ -171,6 +171,12 @@ public class UISystem : NetworkBehaviour
         _uiManager.ShowVictoryUI(victory);
     }
 
+
+    public void ShowGroupIcons(List<GroupData> groups)
+    {
+        _uiManager.ShowGroupIcons(groups);
+    }
+
     [ObserversRpc]
     public void ShowInitiativeUIToAll(List<UnitGroup> groups)
     {

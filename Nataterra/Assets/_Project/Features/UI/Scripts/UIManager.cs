@@ -1,4 +1,6 @@
 using Alchemy.Serialization;
+using Artifice;
+using HunterGoodin.DynamicObjectPooler;
 using PurrNet;
 using System;
 using System.Collections.Generic;
@@ -6,7 +8,6 @@ using System.Threading.Tasks;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using HunterGoodin.DynamicObjectPooler;
 
 [AlchemySerialize]
 public partial class UIManager : MonoBehaviour
@@ -33,6 +34,10 @@ public partial class UIManager : MonoBehaviour
     [SerializeField] TMP_Text Faction1Text;
     [SerializeField] Button Faction2Button;
     [SerializeField] TMP_Text Faction2Text;
+
+    [Header("Prep")]
+    [SerializeField] GameObject GroupIconPrefab;
+    [SerializeField] Transform GroupIconParent;
 
     [Header("Initiative")]
     [SerializeField] GameObject UnitInitiativeUI;
@@ -62,6 +67,7 @@ public partial class UIManager : MonoBehaviour
     List<GameObject> _popups = new();
 
     List<GameObject> _unitInitiativeUI = new();
+    List<GameObject> _groupIcons = new();
 
     private void Awake()
     {
@@ -282,6 +288,15 @@ public partial class UIManager : MonoBehaviour
     }
 
 
+    public void ShowGroupIcons(List<GroupData> groups)
+    {
+        foreach (GroupData group in groups)
+        {
+            GameObject groupIcon = Instantiate(GroupIconPrefab, group.Position, Quaternion.identity, GroupIconParent);
+            _groupIcons.Add(groupIcon);
+        }
+    }
+
     public void ClientReady()
     {
         CombatCtx.OnClientReady?.Invoke();
@@ -331,4 +346,6 @@ public partial class UIManager : MonoBehaviour
         CombatCtx.OnEndRoundReady?.Invoke(isContinue);
         EndRoundUI.SetActive(false);
     }
+
+
 }

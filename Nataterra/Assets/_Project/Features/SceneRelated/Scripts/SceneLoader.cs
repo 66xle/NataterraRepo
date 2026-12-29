@@ -49,7 +49,7 @@ namespace Systems.SceneManagment
         {
             base.OnSpawned();
 
-            
+
             Init(asServer);
         }
 

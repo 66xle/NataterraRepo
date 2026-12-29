@@ -169,6 +169,7 @@ public class Server
         // store list of units on server
         _combat.StorePlayerGroups(playerA, dictGroupA);
         //_combat.StorePlayerUnits(playerB, dictGroupB);
+        
 
         _combat.StorePlayerGroupPosition(playerA, manager, GroupPosition.A);
         //_combat.StorePlayerGroupPosition(playerB, manager, GroupPosition.B);
@@ -180,8 +181,14 @@ public class Server
         _gs.CSM.SetupClient(playerA, dictGroupA, GroupPosition.A);
         //_gs.CSM.SetupClient(playerB, dictGroupB, GroupPosition.B);
 
+
+        _gs.SetUnitGroupChanges(_combat.GetUnitGroupChanges());
+
         _gs.CSM.SwitchPlayerState(playerA, GameplayState.Prep);
         //_gs.CSM.SwitchPlayerState(playerB, GameplayState.Prep);
+
+
+        
 
 
         // Load scene

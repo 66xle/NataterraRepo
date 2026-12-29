@@ -75,6 +75,8 @@ public class MapStateMachine : NetworkBehaviour
     {
         _gameplaySystem = gs;
         _server = server;
+
+        GS.Setup();
     }
 
     public async Task SetupClient(Dictionary<UnitType, UnitData> dictUnits, GameplaySystem gs)
