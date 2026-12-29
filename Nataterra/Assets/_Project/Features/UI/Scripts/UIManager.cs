@@ -292,8 +292,10 @@ public partial class UIManager : MonoBehaviour
     {
         foreach (GroupData group in groups)
         {
-            GameObject groupIcon = Instantiate(GroupIconPrefab, group.Position, Quaternion.identity, GroupIconParent);
+            GameObject groupIcon = Instantiate(GroupIconPrefab, group.Position + new Vector3(0, 2f, 0), Quaternion.identity, GroupIconParent);
             _groupIcons.Add(groupIcon);
+
+            groupIcon.GetComponent<GroupIcon>().SetData(DictUnitTextures[group.UnitType]);
         }
     }
 
