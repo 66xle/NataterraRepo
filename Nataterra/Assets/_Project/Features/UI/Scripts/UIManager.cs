@@ -299,6 +299,14 @@ public partial class UIManager : MonoBehaviour
         }
     }
 
+    public void DisableGroupIcons()
+    {
+        foreach (GameObject group in _groupIcons)
+        {
+            Destroy(group);
+        }
+    }
+
     public void ClientReady()
     {
         CombatCtx.OnClientReady?.Invoke();

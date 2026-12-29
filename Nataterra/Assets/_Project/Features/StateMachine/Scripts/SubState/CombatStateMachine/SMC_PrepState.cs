@@ -39,6 +39,8 @@ public class SMC_PrepState : GameplayBaseState
         CombatCtx.SwitchState -= SwitchState;
         CombatCtx.OnAssignGroup -= AssignGroup;
         CombatCtx.OnClientReady -= ClientReady;
+
+        CombatCtx.GS.UISystem.DisableGroupIcons();
     }
 
     public override void CheckSwitchState() { }

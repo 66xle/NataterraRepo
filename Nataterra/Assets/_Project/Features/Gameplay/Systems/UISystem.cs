@@ -177,6 +177,11 @@ public class UISystem : NetworkBehaviour
         _uiManager.ShowGroupIcons(groups);
     }
 
+    public void DisableGroupIcons()
+    {
+        _uiManager.DisableGroupIcons();
+    }
+
     [ObserversRpc]
     public void ShowInitiativeUIToAll(List<UnitGroup> groups)
     {
