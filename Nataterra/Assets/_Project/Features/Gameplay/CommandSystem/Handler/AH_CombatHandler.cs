@@ -10,14 +10,16 @@ public struct GroupData
     public int UnitAmount;
     public UnitType UnitType;
     public Vector3 Position;
+    public bool IsMeleeRow;
 
-    public GroupData(PlayerID playerID, string guid, int unitAmount, UnitType unitType, Vector3 position)
+    public GroupData(PlayerID playerID, string guid, int unitAmount, UnitType unitType, Vector3 position, bool isMeleeRow)
     {
         PlayerID = playerID;
         GUID = guid;
         UnitAmount = unitAmount;
         UnitType = unitType;
         Position = position;
+        IsMeleeRow = isMeleeRow;
     }
 }
 
@@ -35,17 +37,13 @@ public class AH_CombatHandler : IActionHandler<AC_ClientReadyCommand>, IActionHa
 
     public void Handle(AC_ClientReadyCommand command)
     {
-        _combat.SetPlayerReady(command.PlayerID, command.DictGroups);
+        _combat.SetPlayerReady(command.PlayerID, command.ListMelee, command.ListRanged);
         _gs.CSM.SwitchPlayerState(command.PlayerID, GameplayState.Waiting);
 
         if (_combat.IsAllPlayersReady())
         {
             _combat.GetPlayerGroups(out List<UnitGroup> groupA, out List<UnitGroup> groupB);
             _combat.GetPlayerGroupData(out List<GroupData> groupDataA, out List<GroupData> groupDataB);
-
-            groupB.Clear();
-            groupDataB.Clear();
-            int bonusInitiativeB = 0;
 
             // spawn units on client
             _gs.CombatSystem.SpawnUnitsToAll(groupDataA, groupDataB);
@@ -56,11 +54,11 @@ public class AH_CombatHandler : IActionHandler<AC_ClientReadyCommand>, IActionHa
 
 
             Base factionA = GetGroupFaction(groupA);
-            //Base factionB = GetGroupFaction(groupB);
+            Base factionB = GetGroupFaction(groupB);
 
             BiomeData biomeData = _combat.DrawBiomeData();
             int bonusInitiativeA = _combat.GetBiomeModifier(biomeData, factionA);
-            //int bonusInitiativeB = _combat.GetBiomeModifier(biomeData, factionB);
+            int bonusInitiativeB = _combat.GetBiomeModifier(biomeData, factionB);
 
             SetBonusInitiative(groupA, bonusInitiativeA);
             SetBonusInitiative(groupB, bonusInitiativeB);
@@ -73,7 +71,7 @@ public class AH_CombatHandler : IActionHandler<AC_ClientReadyCommand>, IActionHa
 
             // send all unit group to client
             var changes = _combat.GetUnitGroupChanges();
-            _gs.SetUnitGroupChanges(changes);
+            _gs.SetUnitGroupChangesToAll(changes);
             _gs.UISystem.UpdateUnitGroupUIToAll(changes);
 
             NextGroupInitiative();
@@ -117,7 +115,7 @@ public class AH_CombatHandler : IActionHandler<AC_ClientReadyCommand>, IActionHa
         _combat.AttackGroup(command.DefaultGUID, command.TargetGUID);
 
         var changes = _combat.GetUnitGroupChanges();
-        _gs.SetUnitGroupChanges(changes);
+        _gs.SetUnitGroupChangesToAll(changes);
         _gs.UISystem.UpdateUnitGroupUIToAll(changes);
 
         _gs.CSM.SwitchPlayerState(command.PlayerID, GameplayState.Waiting);
@@ -130,7 +128,7 @@ public class AH_CombatHandler : IActionHandler<AC_ClientReadyCommand>, IActionHa
         _combat.SupportGroup(command.DefaultGUID, command.TargetGUID, command.IsAttack);
 
         var changes = _combat.GetUnitGroupChanges();
-        _gs.SetUnitGroupChanges(changes);
+        _gs.SetUnitGroupChangesToAll(changes);
         _gs.UISystem.UpdateUnitGroupUIToAll(changes);
 
         _gs.CSM.SwitchPlayerState(command.PlayerID, GameplayState.Waiting);

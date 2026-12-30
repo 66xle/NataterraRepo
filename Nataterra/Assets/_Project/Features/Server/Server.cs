@@ -164,31 +164,29 @@ public class Server
         ConvertToDictWithID(unitsA, unitsB, out Dictionary<string, Group> dictGroupA, out Dictionary<string, Group> dictGroupB);
 
         _combat.StorePlayerFaction(playerA, _map.GetFaction(playerA));
-        //_combat.StorePlayerFaction(playerB, _map.GetFaction(playerB));
+        _combat.StorePlayerFaction(playerB, _map.GetFaction(playerB));
 
         // store list of units on server
         _combat.StorePlayerGroups(playerA, dictGroupA);
-        //_combat.StorePlayerUnits(playerB, dictGroupB);
+        _combat.StorePlayerGroups(playerB, dictGroupB);
         
 
         _combat.StorePlayerGroupPosition(playerA, manager, GroupPosition.A);
-        //_combat.StorePlayerGroupPosition(playerB, manager, GroupPosition.B);
+        _combat.StorePlayerGroupPosition(playerB, manager, GroupPosition.B);
 
         // wait until player are initialised in scene
         _combat.SetupClient(playerA);
-        //_combat.SetupClient(playerB);
+        _combat.SetupClient(playerB);
 
         _gs.CSM.SetupClient(playerA, dictGroupA, GroupPosition.A);
-        //_gs.CSM.SetupClient(playerB, dictGroupB, GroupPosition.B);
+        _gs.CSM.SetupClient(playerB, dictGroupB, GroupPosition.B);
 
 
-        _gs.SetUnitGroupChanges(_combat.GetUnitGroupChanges());
+        _gs.SetUnitGroupChangesToAll(_combat.GetUnitGroupChanges());
 
         _gs.CSM.SwitchPlayerState(playerA, GameplayState.Prep);
-        //_gs.CSM.SwitchPlayerState(playerB, GameplayState.Prep);
+        _gs.CSM.SwitchPlayerState(playerB, GameplayState.Prep);
 
-
-        
 
 
         // Load scene

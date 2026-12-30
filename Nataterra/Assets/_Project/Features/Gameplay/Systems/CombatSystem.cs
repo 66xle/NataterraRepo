@@ -30,7 +30,7 @@ public class CombatSystem : NetworkBehaviour
         GameObject newUnit = Instantiate(unitPrefab, data.Position, Quaternion.identity);
 
         CombatGroup group = newUnit.GetComponent<CombatGroup>();
-        group.SetData(data.GUID);
+        group.SetData(data.GUID, data.IsMeleeRow);
         
         _gs.CSM.AddCombatGroup(data.GUID, group);
         _gs.CSM.AddPlayerMeleeGroup(data.PlayerID);

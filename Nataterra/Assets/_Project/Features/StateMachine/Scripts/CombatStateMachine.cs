@@ -13,7 +13,12 @@ public class CombatStateMachine : NetworkBehaviour
     Dictionary<string, CombatGroup> _dictCombatGroup;
     Dictionary<PlayerID, int> _dictPlayerMeleeCount;
 
+    /// <summary>
+    /// Groups initiative turn 
+    /// </summary>
     public List<UnitGroup> PlayUnitGroups { get; private set; }
+
+    public Dictionary<string, UnitGroup> DictUnitGroups { get { return _dictUnitGroups; } } 
 
     public GroupPosition GroupPosition { get; private set; }
 

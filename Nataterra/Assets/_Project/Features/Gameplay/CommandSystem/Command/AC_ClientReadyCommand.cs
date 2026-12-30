@@ -4,5 +4,6 @@ using System.Collections.Generic;
 public struct AC_ClientReadyCommand : IActionCommand
 {
     public PlayerID PlayerID { get; set; }
-    public Dictionary<string, Group> DictGroups;
+    public List<string> ListMelee;
+    public List<string> ListRanged;
 }

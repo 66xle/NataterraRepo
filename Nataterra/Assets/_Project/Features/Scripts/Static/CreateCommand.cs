@@ -47,10 +47,11 @@ public static class CreateCommand
         return command;
     }
 
-    public static AC_ClientReadyCommand ClientReady(Dictionary<string, Group> dictGroups)
+    public static AC_ClientReadyCommand ClientReady(List<string> melee, List<string> ranged)
     {
         AC_ClientReadyCommand command = new AC_ClientReadyCommand();
-        command.DictGroups = dictGroups;
+        command.ListMelee = melee;
+        command.ListRanged = ranged;
 
         return command;
     }

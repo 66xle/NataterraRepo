@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UnitData
   UnitType: 200
   Prefab: {fileID: 6562541755985119412, guid: 896218d3bd0d3d643a22dabc146ee2db, type: 3}
-  CombatPrefab: {fileID: 6562541755985119412, guid: 42027563dc21b3f49806554cbcea183e, type: 3}
+  CombatPrefab: {fileID: 6562541755985119412, guid: f36c9fbb3f69c7940a56b35ceb6e6e92, type: 3}
   Sprite: {fileID: 21300000, guid: 3ef0934c55c866a4abe6aa840de36cb4, type: 3}
   StartingAvailiableUnits: 3
   Attack: 2

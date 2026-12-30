@@ -43,7 +43,7 @@ public class CombatTestingManager : StateMachineManager
         CombatCtx.GS.UISystem.SetupTest();
 
         SetupStateMachine();
-        if (networkManager.playerCount == 1)
+        if (networkManager.playerCount == 2)
         {
             StartCombat();
         }
@@ -53,12 +53,13 @@ public class CombatTestingManager : StateMachineManager
     void StartCombat()
     {
         PlayerID playerA = networkManager.players[0];
-        PlayerID playerB = networkManager.players[0];
+        PlayerID playerB = networkManager.players[1];
 
         List<Group> unitsA = GetUnits(playerAUnits);
         List<Group> unitsB = GetUnits(playerBUnits);
 
         _server.AddFaction(playerA, Base.Beasts);
+        _server.AddFaction(playerB, Base.Velathi);
 
         _server.SetupCombat(playerA, playerB, unitsA, unitsB, biome);
     }

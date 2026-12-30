@@ -7,6 +7,8 @@ using UnityEngine.EventSystems;
 public class InputManager : Singleton<InputManager>
 {
     Vector2 _moveInput;
+    bool _leftClickPerformed;
+    bool _rightClickPerformed;
 
     public Vector2 MoveInput { get { return _moveInput; } }
 
@@ -15,6 +17,12 @@ public class InputManager : Singleton<InputManager>
     public Action OnRightClickEvent;
     public Action OnRightClickEventUI;
 
+
+    private void Update()
+    {
+        DetectLeftClickUpdate();
+        DetectRightClickUpdate();
+    }
 
     public void OnMove(InputAction.CallbackContext context)
     {
@@ -25,6 +33,16 @@ public class InputManager : Singleton<InputManager>
     {
         if (!context.performed)
             return;
+
+        _leftClickPerformed = true;
+    }
+
+    void DetectLeftClickUpdate()
+    {
+        if (!_leftClickPerformed)
+            return;
+
+        _leftClickPerformed = false;
 
         if (EventSystem.current.IsPointerOverGameObject())
         {
@@ -39,6 +57,16 @@ public class InputManager : Singleton<InputManager>
     {
         if (!context.performed)
             return;
+
+        _rightClickPerformed = true;
+    }
+
+    void DetectRightClickUpdate()
+    {
+        if (!_rightClickPerformed)
+            return;
+
+        _rightClickPerformed = false;
 
         if (EventSystem.current.IsPointerOverGameObject())
         {

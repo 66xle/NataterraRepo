@@ -81,7 +81,7 @@ public class GameplaySystem : NetworkBehaviour
 
 
     [ObserversRpc]
-    public void SetUnitGroupChanges(List<UnitGroupChange> changes)
+    public void SetUnitGroupChangesToAll(List<UnitGroupChange> changes)
     {
         foreach (UnitGroupChange state in changes)
         {

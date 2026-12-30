@@ -17,7 +17,7 @@ public class SMC_PlayState : GameplayBaseState
     {
         Debug.Log("Entered Play State");
 
-        selectedGroup = null;
+        SetSelectedGroup();
 
         CombatCtx.SwitchState += SwitchState;
 
@@ -33,6 +33,8 @@ public class SMC_PlayState : GameplayBaseState
     public override void FixedUpdateState() { }
     public override void ExitState()
     {
+        selectedGroup = null;
+
         CombatCtx.SwitchState -= SwitchState;
 
         InputManager.Instance.OnLeftClickEvent -= SelectGroup;
@@ -80,10 +82,8 @@ public class SMC_PlayState : GameplayBaseState
 
             IActionCommand command;
 
-            if (!IsGroupAlly())
+            if (IsGroupAlly(group))
             {
-                if (!selectedGroup.CanSupport) return;
-
                 // support action
                 Debug.Log("support");
                 command = CreateCommand.SupportGroup(selectedGroup.GUID, group.GUID, true);
@@ -122,9 +122,9 @@ public class SMC_PlayState : GameplayBaseState
         return false;
     }
 
-    bool IsGroupAlly()
+    bool IsGroupAlly(UnitGroup unitGroup)
     {
-        if (selectedGroup.PlayerID == CombatCtx.localPlayer.Value)
+        if (selectedGroup.PlayerID == unitGroup.PlayerID)
         {
             return true;
         }
@@ -145,12 +145,53 @@ public class SMC_PlayState : GameplayBaseState
         return false;
     }
 
+    void SetSelectedGroup()
+    {
+        if (CombatCtx.PlayUnitGroups.Count == 1)
+            selectedGroup = CombatCtx.PlayUnitGroups[0];
+
+        // Let player select group
+    }
+
     void DebugSelectedUnit()
     {
         if (selectedGroup != null)
         {
             var unit = CombatCtx.GetCombatGroup(selectedGroup.GUID);
-            DrawBasics.VectorFrom(unit.transform.position + Vector3.up * 7f, -Vector3.up * 2f, Color.lightBlue, 0.5f);
+            DrawShapes.Cube(unit.transform.position + new Vector3(0, 1.5f, 0), unit.transform.localScale * 1.5f, Color.purple);
+
+            foreach (UnitGroup group in CombatCtx.DictUnitGroups.Values)
+            {
+                // Same group
+                if (selectedGroup.GUID == group.GUID) continue;
+
+                CombatGroup combatGroup = CombatCtx.GetCombatGroup(group.GUID);
+
+                RaycastUnitGroup(out UnitGroup hitGroup);
+                float YOffset = hitGroup == null || hitGroup.GUID != group.GUID ? 0f : -1f;
+
+                if (selectedGroup.PlayerID == group.PlayerID)
+                {
+                    // Ally
+
+                    DrawBasics.VectorFrom(combatGroup.transform.position + Vector3.up * (7f + YOffset), -Vector3.up * (2f - YOffset), Color.lightBlue, 0.5f);
+                } 
+                else
+                {
+                    // Enemy
+
+                    if (selectedGroup.IsMelee)
+                    {
+                        // Selected Group is in ranged row
+                        if (!unit.IsMeleeRow) continue;
+
+                        // Enemy is in ranged row
+                        if (!combatGroup.IsMeleeRow) continue;
+                    }
+
+                    DrawBasics.VectorFrom(combatGroup.transform.position + Vector3.up * (7f + YOffset), -Vector3.up * (2f - YOffset), Color.orangeRed, 0.5f);
+                }
+            }
         }
     }
 }

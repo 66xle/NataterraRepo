@@ -5,6 +5,8 @@ using UnityEngine;
 
 public class SMC_PrepState : GameplayBaseState
 {
+    List<string> listMelee = new();
+    List<string> listRanged = new();
     Dictionary<string, Group> DictGroupAssigned = new();
     Dictionary<string, Group> DictGroupBench = new();
     int currentMelee;
@@ -54,7 +56,7 @@ public class SMC_PrepState : GameplayBaseState
 
     void ClientReady()
     {
-        CombatCtx.SendCommandToServer(CreateCommand.ClientReady(DictGroupAssigned));
+        CombatCtx.SendCommandToServer(CreateCommand.ClientReady(listMelee, listRanged));
     }
 
     void SetupGroups()
@@ -63,15 +65,13 @@ public class SMC_PrepState : GameplayBaseState
         {
             Group group = CombatCtx.DictGroupPrep[guid];
 
-            if (group.IsMelee && currentMelee < CombatCtx.GroupPositioning.MeleeSlots)
+            if (group.IsMelee && listMelee.Count < CombatCtx.GroupPositioning.MeleeSlots)
             {
-                currentMelee++;
-                DictGroupAssigned.Add(guid, group);
+                listMelee.Add(guid);
             } 
-            else if (!group.IsMelee && currentRanged < CombatCtx.GroupPositioning.RangedSlots)
+            else if (!group.IsMelee && listRanged.Count < CombatCtx.GroupPositioning.RangedSlots)
             {
-                currentRanged++;
-                DictGroupAssigned.Add(guid, group);
+                listRanged.Add(guid);
             }
 
             DictGroupBench.Add(guid, group);
@@ -120,12 +120,12 @@ public class SMC_PrepState : GameplayBaseState
         List<GroupData> groupData = new List<GroupData>();
         for (int i = 0; i < melee.Count; i++)
         {
-            groupData.Add(new(playerID, melee[i].GUID, melee[i].UnitCount, melee[i].GroupType, meleePositons[i]));
+            groupData.Add(new(playerID, melee[i].GUID, melee[i].UnitCount, melee[i].GroupType, meleePositons[i], true));
         }
 
         for (int i = 0; i < ranged.Count; i++)
         {
-            groupData.Add(new(playerID, ranged[i].GUID, ranged[i].UnitCount, ranged[i].GroupType, rangedPositions[i]));
+            groupData.Add(new(playerID, ranged[i].GUID, ranged[i].UnitCount, ranged[i].GroupType, rangedPositions[i], false));
         }
 
         return groupData;

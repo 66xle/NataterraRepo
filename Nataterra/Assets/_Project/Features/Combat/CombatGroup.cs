@@ -10,10 +10,12 @@ public class CombatGroup : NetworkBehaviour
 
     
     public string GUID { get; private set; }
+    public bool IsMeleeRow { get; private set; }
 
-    public void SetData(string guid)
+    public void SetData(string guid, bool isMeleeRow)
     {
         GUID = guid;
+        IsMeleeRow = isMeleeRow;
     }
 
     public void UpdateUI(UnitGroup group)
